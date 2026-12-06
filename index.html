@@ -1,0 +1,3036 @@
+
+
+Skip to content
+Using Gmail with screen readers
+Conversations
+0% of 5,120 GB used
+Terms · Privacy · Program Policies
+Last account activity: 41 minutes ago
+Details
+Loknath Xerox Center.html
+100%
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loknath Xerox Center — QR Self-Print & ID Card Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tab-active { background-color: #4f46e5; color: #ffffff; box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25); }
+    .tab-inactive { color: #475569; background-color: transparent; }
+    .tab-inactive:hover { background-color: #f1f5f9; color: #0f172a; }
+    input[type="range"] { accent-color: #4f46e5; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #print-area, #print-area * { visibility: visible !important; }
+      #print-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Hidden Print Area -->
+  <div id="print-area" class="hidden"></div>
+
+  <!-- Top Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="printer" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">Loknath Xerox Center</h1>
+          <p class="text-xs text-slate-500 font-medium">QR Self-Print &bull; Pay First, Print Instant &bull; ID Card Studio</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl overflow-x-auto max-w-full" aria-label="Main Tabs">
+        <button id="nav-doc" type="button" class="tab-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition">
+          <i data-lucide="qr-code" class="w-4 h-4"></i>
+          <span>QR Document Print</span>
+        </button>
+        <button id="nav-id" type="button" class="tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition">
+          <i data-lucide="credit-card" class="w-4 h-4"></i>
+          <span>ID Card Front &amp; Back</span>
+        </button>
+        <button id="nav-shop" type="button" class="tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition">
+          <i data-lucide="store" class="w-4 h-4"></i>
+          <span>Shop Queue &amp; QR</span>
+          <span id="queue-badge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-indigo-100 text-indigo-700 font-bold">2</span>
+        </button>
+        <button id="nav-reports" type="button" class="tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>Reports</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ==================== TAB 1: QR DOCUMENT PRINT ==================== -->
+    <section id="view-doc" class="space-y-6">
+      <!-- Workflow Banner -->
+      <div class="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-5 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 bg-white/15 px-2.5 py-1 rounded-full text-xs font-semibold">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            <span>Pay-First-Then-Print Policy Active</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold">Scan, Upload &amp; Pay to Print</h2>
+          <p class="text-indigo-100 text-sm">Upload your PDF or photo, choose print settings, pay via UPI QR, and your print job unlocks immediately.</p>
+        </div>
+        <div class="flex items-center gap-3 bg-white/10 backdrop-blur rounded-xl p-3 shrink-0">
+          <div id="mini-shop-qr" class="bg-white p-1.5 rounded-lg"></div>
+          <div class="text-xs">
+            <p class="font-bold text-white">Customer QR Portal</p>
+            <p class="text-indigo-100">Scan at counter to open</p>
+            <button id="btn-open-standee" type="button" class="mt-1.5 underline font-semibold text-white hover:text-indigo-200">View Counter Standee</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Upload & Print Options -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- File Upload Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">1</span>
+                Upload Document or Photo
+              </h3>
+              <button id="btn-doc-sample" type="button" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-lg">
+                Load Sample PDF
+              </button>
+            </div>
+
+            <label for="doc-file-input" class="border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50 hover:bg-indigo-50/40 transition rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer">
+              <i data-lucide="upload-cloud" class="w-9 h-9 text-indigo-500 mb-2"></i>
+              <p class="text-sm font-semibold text-slate-800">Click to select PDF, Word, Excel, PPT, Images, or Text</p>
+              <p class="text-xs text-slate-500 mt-1">Supports .pdf, .doc, .docx, .xls, .xlsx, .csv, .ppt, .pptx, .jpg, .png, .txt &amp; all printable files</p>
+              <input id="doc-file-input" type="file" class="hidden" />
+            </label>
+
+            <div id="doc-file-info" class="hidden mt-4 bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="file-text" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                  <p id="doc-file-name" class="text-sm font-semibold text-slate-900 truncate">document.pdf</p>
+                  <p id="doc-file-meta" class="text-xs text-slate-500">240 KB</p>
+                </div>
+              </div>
+              <button id="btn-doc-clear" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1">Remove</button>
+            </div>
+          </div>
+
+          <!-- Print Settings Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">2</span>
+                Print Preferences
+              </h3>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">A4 Size Only</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="doc-customer-name" class="block text-xs font-semibold text-slate-600 mb-1">Customer Name</label>
+                  <input id="doc-customer-name" type="text" placeholder="e.g., Rahul Das" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label for="doc-mobile" class="block text-xs font-semibold text-slate-600 mb-1">Mobile Number</label>
+                  <input id="doc-mobile" type="tel" maxlength="15" placeholder="e.g., 9876543210" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+              <div>
+                <label for="doc-page-range" class="block text-xs font-semibold text-slate-600 mb-1">Pages to Print (e.g. 1-3, 1-5, 1-7)</label>
+                <input id="doc-page-range" type="text" placeholder="All (or e.g. 1-3, 1-5, 1-7)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <div class="flex flex-wrap gap-1.5 mt-1.5">
+                  <button type="button" data-range="all" class="page-range-btn px-2 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold">All</button>
+                  <button type="button" data-range="1-3" class="page-range-btn px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">1-3</button>
+                  <button type="button" data-range="1-5" class="page-range-btn px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">1-5</button>
+                  <button type="button" data-range="1-7" class="page-range-btn px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">1-7</button>
+                </div>
+              </div>
+              <div>
+                <label for="doc-copies" class="block text-xs font-semibold text-slate-600 mb-1">Number of Copies</label>
+                <input id="doc-copies" type="number" min="1" max="100" value="1" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <button id="opt-bw" type="button" class="border-2 border-indigo-600 bg-indigo-50 text-indigo-900 rounded-xl p-3 text-left transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold">Black &amp; White</span>
+                  <span id="rate-bw-label" class="text-xs font-bold text-indigo-700">&#8377;2/pg</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">Sharp laser Xerox</p>
+              </button>
+              <button id="opt-color" type="button" class="border border-slate-200 bg-white text-slate-800 rounded-xl p-3 text-left hover:border-slate-300 transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold">Color Print</span>
+                  <span id="rate-color-label" class="text-xs font-bold text-slate-600">&#8377;10/pg</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">High-res color ink</p>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+              <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                <input id="doc-duplex" type="checkbox" class="rounded text-indigo-600 w-4 h-4" />
+                <span>Double-Sided (Back-to-Back)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Pay-First-Then-Print Checkout -->
+        <div class="lg:col-span-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm sticky top-24 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">3</span>
+                Pay First &rarr; Unlock Print
+              </h3>
+              <span id="doc-status-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 flex items-center gap-1">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                Payment Required
+              </span>
+            </div>
+
+            <!-- Bill Summary -->
+            <div class="bg-slate-50 rounded-xl p-4 space-y-2 text-sm">
+              <div class="flex justify-between text-slate-600">
+                <span id="doc-summary-line">4 pages &times; 1 copy (B&amp;W)</span>
+                <span id="doc-subtotal" class="font-semibold text-slate-900">&#8377;8</span>
+              </div>
+              <div class="border-t border-slate-200 pt-2 flex justify-between items-center">
+                <span class="font-bold text-slate-900">Total Payable</span>
+                <span id="doc-total-price" class="text-2xl font-extrabold text-indigo-600">&#8377;8</span>
+              </div>
+            </div>
+
+            <!-- Locked / Multi-Option Online Payment Box -->
+            <div id="doc-payment-box" class="border border-amber-200 bg-amber-50/60 rounded-xl p-4 text-center space-y-3">
+              <p class="text-xs font-bold uppercase tracking-wider text-amber-800">Choose Online Payment Method</p>
+
+              <!-- Payment Method Tabs -->
+              <div class="grid grid-cols-4 gap-1 bg-white p-1 rounded-xl border border-amber-200 text-[11px]">
+                <button type="button" data-doc-pm="qr" class="doc-pm-btn py-1.5 px-1 rounded-lg font-bold bg-indigo-600 text-white transition">Scan QR</button>
+                <button type="button" data-doc-pm="app" class="doc-pm-btn py-1.5 px-1 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 transition">UPI App</button>
+                <button type="button" data-doc-pm="upiid" class="doc-pm-btn py-1.5 px-1 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 transition">UPI ID</button>
+                <button type="button" data-doc-pm="card" class="doc-pm-btn py-1.5 px-1 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 transition">Card/Bank</button>
+              </div>
+
+              <!-- Method 1: Scan QR -->
+              <div id="doc-pm-qr" class="space-y-2">
+                <div class="flex justify-center">
+                  <div id="doc-upi-qr" class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs inline-block"></div>
+                </div>
+                <p class="text-xs text-slate-600">UPI ID: <span id="doc-upi-id-text" class="font-bold text-slate-900">loknathxerox@upi</span></p>
+              </div>
+
+              <!-- Method 2: Open UPI App Direct Link -->
+              <div id="doc-pm-app" class="hidden space-y-2 py-2">
+                <a id="doc-upi-deeplink" href="upi://pay?pa=loknathxerox@upi&pn=Loknath%20Xerox%20Center&am=8&cu=INR" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+                  <i data-lucide="smartphone" class="w-4 h-4"></i>
+                  <span>Open GPay / PhonePe / Paytm</span>
+                </a>
+                <button id="btn-doc-copy-upi" type="button" class="w-full py-1.5 px-3 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+                  Copy UPI ID: <span id="doc-copy-upi-lbl">loknathxerox@upi</span>
+                </button>
+              </div>
+
+              <!-- Method 3: Enter Customer UPI ID / Number -->
+              <div id="doc-pm-upiid" class="hidden space-y-2 py-1 text-left">
+                <label for="doc-cust-upi" class="block text-[11px] font-semibold text-slate-700">Your UPI ID or Mobile Number</label>
+                <input id="doc-cust-upi" type="text" placeholder="e.g., 9876543210@ybl or name@okaxis" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white" />
+              </div>
+
+              <!-- Method 4: Debit / Credit Card or NetBanking -->
+              <div id="doc-pm-card" class="hidden space-y-2 py-1 text-left">
+                <select id="doc-card-mode" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                  <option value="debit">Debit / Credit Card (Visa, RuPay, Mastercard)</option>
+                  <option value="netbanking">NetBanking (SBI, HDFC, ICICI, Axis)</option>
+                  <option value="wallet">Online Wallet (Paytm / Amazon Pay)</option>
+                </select>
+                <input id="doc-card-ref" type="text" placeholder="Card Last 4 digits / Bank Ref (optional)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white" />
+              </div>
+
+              <div>
+                <label for="doc-utr" class="sr-only">Transaction Ref / UTR (optional)</label>
+                <input id="doc-utr" type="text" placeholder="Enter Transaction Ref / UTR (optional)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div class="bg-white border border-amber-200 rounded-lg p-2 space-y-1.5 text-[11px]">
+                <div class="flex items-center justify-between text-slate-600">
+                  <span>Selected: <strong id="doc-active-printer" class="text-slate-900">Printer 1</strong></span>
+                  <span id="doc-autoprint-pill" class="font-bold text-emerald-700">Auto-Print ON</span>
+                </div>
+                <div id="doc-printer-pills" class="flex flex-wrap gap-1"></div>
+              </div>
+              <button id="btn-doc-pay" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                <span>Confirm Online Paid (&#8377;<span id="doc-pay-btn-amt">8</span>)</span>
+              </button>
+            </div>
+
+            <!-- Unlocked Print & Verification Receipt -->
+            <div id="doc-unlocked-box" class="hidden border border-emerald-200 bg-emerald-50 rounded-xl p-4 text-center space-y-3">
+              <div class="inline-flex items-center gap-1.5 text-emerald-700 font-bold text-sm">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span>Paid Successfully! Printing Unlocked</span>
+              </div>
+              <div class="bg-white/80 border border-emerald-200 rounded-lg p-2.5 text-xs text-slate-700 space-y-1 text-left">
+                <div class="flex justify-between"><span>Token:</span><strong id="doc-token" class="text-slate-900">#LX-105</strong></div>
+                <div class="flex justify-between"><span>Payment Ref:</span><strong id="doc-txn-ref" class="text-emerald-700">TXN-VERIFIED</strong></div>
+                <div class="flex justify-between"><span>Print Status:</span><strong id="doc-print-status" class="text-indigo-700">Ready to Print</strong></div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-doc-print-now" type="button" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="printer" class="w-4 h-4"></i>
+                  <span>Print Now</span>
+                </button>
+                <button id="btn-doc-new-job" type="button" class="py-2.5 px-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
+                  New Job
+                </button>
+              </div>
+              <div class="border-t border-emerald-200 pt-2.5 text-left space-y-1.5">
+                <label for="doc-feedback-input" class="block text-[11px] font-bold text-emerald-900">Quick Feedback</label>
+                <div class="flex gap-1.5">
+                  <input id="doc-feedback-input" type="text" placeholder="e.g., 5★ Fast & clear print!" class="flex-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 text-xs bg-white" />
+                  <button id="btn-doc-save-fb" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Save</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Disabled Print Button when Locked -->
+            <button id="btn-doc-locked-print" type="button" disabled class="w-full py-2.5 px-4 rounded-xl bg-slate-200 text-slate-400 font-bold text-sm cursor-not-allowed flex items-center justify-center gap-2">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+              <span>Print Locked Until Paid</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ID CARD FRONT & BACK EDITOR ==================== -->
+    <section id="view-id" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">ID Card Print &amp; Edit Studio (Front &amp; Back)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Upload Front &amp; Back sides (Aadhaar, Voter ID, PAN, DL), crop/rotate/adjust brightness, and pay first to print on A4.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-id-load-sample" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Load Sample ID</span>
+          </button>
+          <button id="btn-id-reset-all" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            Reset All
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Front & Back Upload + Edit Controls -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Side Selector Tabs -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+            <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+              <button id="btn-edit-front" type="button" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-xs transition">
+                Edit Front Side
+              </button>
+              <button id="btn-edit-back" type="button" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+                Edit Back Side
+              </button>
+            </div>
+
+            <!-- Upload Buttons for Front & Back -->
+            <div class="grid grid-cols-2 gap-3">
+              <label for="id-front-input" class="border border-dashed border-slate-300 hover:border-indigo-500 rounded-xl p-3 text-center cursor-pointer bg-slate-50 hover:bg-indigo-50/40 transition">
+                <i data-lucide="image-plus" class="w-5 h-5 text-indigo-600 mx-auto mb-1"></i>
+                <p class="text-xs font-bold text-slate-800">Upload Front</p>
+                <p id="id-front-status" class="text-[11px] text-slate-500 truncate mt-0.5">No file</p>
+                <input id="id-front-input" type="file" accept="image/*" class="hidden" />
+              </label>
+
+              <label for="id-back-input" class="border border-dashed border-slate-300 hover:border-indigo-500 rounded-xl p-3 text-center cursor-pointer bg-slate-50 hover:bg-indigo-50/40 transition">
+                <i data-lucide="image-plus" class="w-5 h-5 text-indigo-600 mx-auto mb-1"></i>
+                <p class="text-xs font-bold text-slate-800">Upload Back</p>
+                <p id="id-back-status" class="text-[11px] text-slate-500 truncate mt-0.5">No file</p>
+                <input id="id-back-input" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+
+            <!-- Active Side Controls (Easy 1-Tap + Collapsible Fine-Tune) -->
+            <div class="border-t border-slate-100 pt-4 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <span id="active-side-label" class="text-xs font-bold uppercase tracking-wider text-indigo-700">Editing: Front Side</span>
+                <button id="btn-id-swap" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+                  Swap Front &harr; Back
+                </button>
+              </div>
+
+              <!-- 1-Click Auto Perfect (Crop Background + Enhance + Fit) -->
+              <div class="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-xl p-3 text-white space-y-2 shadow-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <button id="btn-id-auto-perfect" type="button" class="flex-1 py-2 px-3 rounded-lg bg-white text-indigo-700 hover:bg-indigo-50 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-xs transition">
+                    <i data-lucide="wand-2" class="w-4 h-4"></i>
+                    <span>1-Click Auto Perfect (Crop + Enhance)</span>
+                  </button>
+                  <button id="btn-id-auto-both" type="button" title="Auto Perfect Both Front & Back" class="py-2 px-2.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-xs whitespace-nowrap transition">
+                    Both F+B
+                  </button>
+                </div>
+                <label class="inline-flex items-center gap-2 text-[11px] text-indigo-100 cursor-pointer">
+                  <input id="ctrl-auto-upload" type="checkbox" checked class="rounded text-indigo-600 w-3.5 h-3.5" />
+                  <span>Auto-crop extra background &amp; enhance on upload</span>
+                </label>
+              </div>
+
+              <!-- 1-Tap Customer Quick Fix Buttons -->
+              <div>
+                <p class="text-[11px] font-semibold text-slate-500 mb-1.5">1-Tap Quick Fix</p>
+                <div class="grid grid-cols-3 gap-2">
+                  <button id="btn-id-autofit" type="button" class="py-2 px-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex flex-col items-center gap-1 transition">
+                    <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                    <span>Auto Fit</span>
+                  </button>
+                  <button id="btn-id-brighten" type="button" class="py-2 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold flex flex-col items-center gap-1 transition">
+                    <i data-lucide="sun" class="w-4 h-4"></i>
+                    <span>Brighten</span>
+                  </button>
+                  <button id="btn-id-clearbw" type="button" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex flex-col items-center gap-1 transition">
+                    <i data-lucide="contrast" class="w-4 h-4"></i>
+                    <span>Clear B&amp;W</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Simple Rotate & Zoom Buttons -->
+              <div class="grid grid-cols-2 gap-2">
+                <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl p-1">
+                  <button id="btn-id-rot-left" type="button" class="flex-1 py-1.5 rounded-lg hover:bg-white text-slate-700 text-xs font-bold flex items-center justify-center gap-1 transition">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>-90&deg;</span>
+                  </button>
+                  <button id="btn-id-rot-right" type="button" class="flex-1 py-1.5 rounded-lg hover:bg-white text-slate-700 text-xs font-bold flex items-center justify-center gap-1 transition">
+                    <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                    <span>+90&deg;</span>
+                  </button>
+                </div>
+                <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl p-1">
+                  <button id="btn-id-zoom-out" type="button" class="flex-1 py-1.5 rounded-lg hover:bg-white text-slate-700 text-xs font-bold transition">Zoom &minus;</button>
+                  <span id="val-zoom" class="text-[11px] font-bold text-indigo-700 px-1">100%</span>
+                  <button id="btn-id-zoom-in" type="button" class="flex-1 py-1.5 rounded-lg hover:bg-white text-slate-700 text-xs font-bold transition">Zoom +</button>
+                </div>
+              </div>
+
+              <!-- Collapsible Fine-Tune Sliders -->
+              <details class="bg-slate-50 rounded-xl border border-slate-200 px-3 py-2">
+                <summary class="text-xs font-bold text-slate-700 cursor-pointer select-none flex items-center justify-between py-1">
+                  <span>More Adjustments (Sliders)</span>
+                  <span class="text-[11px] text-slate-400 font-medium">Optional</span>
+                </summary>
+                <div class="pt-3 pb-1 space-y-3 border-t border-slate-200 mt-2">
+                  <div>
+                    <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
+                      <span>Zoom / Crop Scale</span>
+                      <span class="text-slate-400">50%&ndash;200%</span>
+                    </div>
+                    <input id="ctrl-zoom" type="range" min="50" max="200" value="100" class="w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
+                      <span>Fine Angle</span>
+                      <span id="val-angle">0&deg;</span>
+                    </div>
+                    <input id="ctrl-angle" type="range" min="-45" max="45" value="0" class="w-full" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
+                        <span>Move X</span>
+                        <span id="val-panx">0</span>
+                      </div>
+                      <input id="ctrl-panx" type="range" min="-100" max="100" value="0" class="w-full" />
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
+                        <span>Move Y</span>
+                        <span id="val-pany">0</span>
+                      </div>
+                      <input id="ctrl-pany" type="range" min="-100" max="100" value="0" class="w-full" />
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
+                        <span>Brightness</span>
+                        <span id="val-bright">100%</span>
+                      </div>
+                      <input id="ctrl-bright" type="range" min="50" max="160" value="100" class="w-full" />
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
+                        <span>Contrast</span>
+                        <span id="val-contrast">100%</span>
+                      </div>
+                      <input id="ctrl-contrast" type="range" min="50" max="180" value="100" class="w-full" />
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between pt-1">
+                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                      <input id="ctrl-bw" type="checkbox" class="rounded text-indigo-600 w-4 h-4" />
+                      <span>Crisp B&amp;W Xerox Mode</span>
+                    </label>
+                    <button id="btn-id-reset-side" type="button" class="text-xs font-semibold text-indigo-600 hover:underline">Reset Side</button>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <!-- Sheet Layout & Pay-First Checkout -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+            <h3 class="text-sm font-bold text-slate-900">Sheet Layout &amp; Payment</h3>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="id-layout-mode" class="block text-xs font-semibold text-slate-600 mb-1">Card Arrangement</label>
+                <select id="id-layout-mode" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                  <option value="side-by-side">Side by Side (1 Set)</option>
+                  <option value="stacked">Stacked Vertical (1 Set)</option>
+                  <option value="multi-2">2 Sets on A4</option>
+                  <option value="multi-4">4 Sets on A4</option>
+                </select>
+              </div>
+              <div>
+                <label for="id-print-type" class="block text-xs font-semibold text-slate-600 mb-1">Print Type</label>
+                <select id="id-print-type" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                  <option value="color" id="opt-id-color">Color ID Print (&#8377;20/set)</option>
+                  <option value="bw" id="opt-id-bw">B&amp;W Xerox (&#8377;10/set)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4">
+              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="id-cut-marks" type="checkbox" checked class="rounded text-indigo-600 w-4 h-4" />
+                <span>Show Cut Border</span>
+              </label>
+            </div>
+
+            <!-- Pay-First Gate for ID Card -->
+            <div class="border-t border-slate-100 pt-3 space-y-3">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="id-customer-name" type="text" placeholder="Customer Name" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                <input id="id-mobile" type="tel" maxlength="15" placeholder="Mobile No." class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-slate-500">ID Print Total</p>
+                  <p id="id-total-price" class="text-xl font-extrabold text-indigo-600">&#8377;20</p>
+                </div>
+                <span id="id-pay-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 flex items-center gap-1">
+                  <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                  Pay First
+                </span>
+              </div>
+
+              <div id="id-pay-section" class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2.5">
+                <div class="grid grid-cols-3 gap-1 bg-white p-1 rounded-lg border border-amber-200 text-[11px]">
+                  <button type="button" data-id-pm="qr" class="id-pm-btn py-1 rounded font-bold bg-indigo-600 text-white transition">Scan QR</button>
+                  <button type="button" data-id-pm="app" class="id-pm-btn py-1 rounded font-semibold text-slate-600 hover:bg-slate-100 transition">UPI App</button>
+                  <button type="button" data-id-pm="card" class="id-pm-btn py-1 rounded font-semibold text-slate-600 hover:bg-slate-100 transition">Card/Bank</button>
+                </div>
+
+                <div id="id-pm-qr" class="flex items-center gap-3">
+                  <div id="id-upi-qr" class="bg-white p-1.5 rounded-lg border border-slate-200 shrink-0"></div>
+                  <div class="flex-1 min-w-0 space-y-1">
+                    <p class="text-xs font-bold text-slate-800">Scan UPI QR to Pay</p>
+                    <p class="text-[11px] text-slate-600 truncate">UPI: <span id="id-upi-id-text" class="font-semibold">loknathxerox@upi</span></p>
+                  </div>
+                </div>
+
+                <div id="id-pm-app" class="hidden space-y-1.5">
+                  <a id="id-upi-deeplink" href="upi://pay?pa=loknathxerox@upi&pn=Loknath%20Xerox%20Center&am=20&cu=INR" class="w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                    <span>Pay via GPay / PhonePe / Paytm</span>
+                  </a>
+                </div>
+
+                <div id="id-pm-card" class="hidden space-y-1.5">
+                  <select id="id-card-mode" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                    <option value="debit">Debit / Credit Card</option>
+                    <option value="netbanking">NetBanking / Online Wallet</option>
+                  </select>
+                </div>
+
+                <div class="space-y-1">
+                  <p class="text-[11px] text-slate-600 truncate">Selected: <strong id="id-active-printer" class="text-slate-900">Printer 1</strong> (<span id="id-autoprint-pill" class="text-emerald-700 font-bold">Auto-Print ON</span>)</p>
+                  <div id="id-printer-pills" class="flex flex-wrap gap-1"></div>
+                </div>
+                <button id="btn-id-confirm-pay" type="button" class="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                  Confirm Online Paid &#8377;<span id="id-pay-btn-amt">20</span>
+                </button>
+              </div>
+
+
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-id-print" type="button" disabled class="py-2.5 px-3 rounded-xl bg-slate-200 text-slate-400 font-bold text-xs sm:text-sm cursor-not-allowed flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="printer" class="w-4 h-4"></i>
+                  <span>Print A4 Sheet</span>
+                </button>
+                <button id="btn-id-download" type="button" disabled class="py-2.5 px-3 rounded-xl bg-slate-200 text-slate-400 font-bold text-xs sm:text-sm cursor-not-allowed flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span>Download PNG</span>
+                </button>
+              </div>
+              <div id="id-receipt-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-xs text-emerald-900 flex items-center justify-between gap-2">
+                <span>Paid &bull; Ref: <strong id="id-txn-ref">TXN</strong></span>
+                <span id="id-print-status" class="font-bold text-indigo-700">Ready to Print</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live A4 Print Sheet Preview -->
+        <div class="lg:col-span-7">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Live A4 Print Preview (CR80 Standard: 85.6 &times; 54 mm)</h3>
+                <p class="text-xs text-indigo-600 font-medium">Tip: Click Front or Back card to select it, then drag to move or scroll to zoom</p>
+              </div>
+              <span class="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg">A4 Sheet</span>
+            </div>
+            <!-- On-Page Floating Edit Toolbar (Direct Editing on A4 Page) -->
+            <div class="bg-slate-900 text-white rounded-xl p-2.5 mb-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-bold text-indigo-300 px-1.5" id="onpage-side-pill">Editing: FRONT</span>
+                <button id="op-auto" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold flex items-center gap-1 transition">
+                  <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                  <span>Auto</span>
+                </button>
+                <button id="op-crop" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-bold flex items-center gap-1 transition">
+                  <i data-lucide="crop" class="w-3.5 h-3.5"></i>
+                  <span>Crop</span>
+                </button>
+                <button id="op-rot" type="button" title="Rotate 90°" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1 transition">
+                  <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                  <span>90&deg;</span>
+                </button>
+                <button id="op-zoom-out" type="button" title="Zoom Out" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">&minus;</button>
+                <button id="op-zoom-in" type="button" title="Zoom In" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">+</button>
+                <button id="op-bright" type="button" title="Brighten" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold flex items-center gap-1 transition">
+                  <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+                </button>
+                <button id="op-bw" type="button" title="Toggle B&W" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">B&amp;W</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="op-pos-toggle" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
+                  Page: Top
+                </button>
+                <button id="op-perfect-page" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1 shadow-xs transition">
+                  <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+                  <span>Perfect Set on Page</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-slate-200/70 rounded-xl p-3 sm:p-5 flex justify-center overflow-auto">
+              <canvas id="id-sheet-canvas" width="794" height="1123" class="bg-white shadow-md max-w-full h-auto rounded border border-slate-300 cursor-grab active:cursor-grabbing touch-none"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SHOP QUEUE & QR STANDEE ==================== -->
+    <section id="view-shop" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Shop Print Queue -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Counter Print Queue</h2>
+              <p class="text-xs text-slate-500">Only paid jobs can be released to the printer</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">Paid = Ready</span>
+              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold">Unpaid = Locked</span>
+            </div>
+          </div>
+
+          <!-- Live Printer Free / Busy Auto-Detection -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">Live Printer Status (Free / Busy Auto-Detect)</span>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-indigo-700 cursor-pointer">
+                <input id="shop-autofree-toggle" type="checkbox" checked class="rounded text-indigo-600 w-3.5 h-3.5" />
+                <span>Auto-pick Free printer</span>
+              </label>
+            </div>
+            <div id="printer-status-list" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div id="queue-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Right: Shop Settings & Printable QR Standee -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <h3 class="font-bold text-slate-900">Shop Settings &amp; Rates</h3>
+            <div class="space-y-3">
+              <div>
+                <label for="shop-upi-input" class="block text-xs font-semibold text-slate-600 mb-1">Shop UPI ID (for Pay-First QR)</label>
+                <input id="shop-upi-input" type="text" value="loknathxerox@upi" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="shop-rate-bw" class="block text-xs font-semibold text-slate-600 mb-1">Single B&amp;W (&#8377;/pg)</label>
+                  <input id="shop-rate-bw" type="number" min="1" value="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label for="shop-rate-color" class="block text-xs font-semibold text-slate-600 mb-1">Single Color (&#8377;/pg)</label>
+                  <input id="shop-rate-color" type="number" min="1" value="10" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label for="shop-rate-bw-duplex" class="block text-xs font-semibold text-slate-600 mb-1">Both Side B&amp;W (&#8377;/sheet)</label>
+                  <input id="shop-rate-bw-duplex" type="number" min="1" value="3" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label for="shop-rate-color-duplex" class="block text-xs font-semibold text-slate-600 mb-1">Both Side Color (&#8377;/sheet)</label>
+                  <input id="shop-rate-color-duplex" type="number" min="1" value="18" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label for="shop-rate-id-bw" class="block text-xs font-semibold text-slate-600 mb-1">ID B&amp;W (&#8377;/set)</label>
+                  <input id="shop-rate-id-bw" type="number" min="1" value="10" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label for="shop-rate-id-color" class="block text-xs font-semibold text-slate-600 mb-1">ID Color (&#8377;/set)</label>
+                  <input id="shop-rate-id-color" type="number" min="1" value="20" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                </div>
+              </div>
+
+              <!-- Connected PC/Laptop Printer Selection (Multi-Select for QR Printing) -->
+              <div class="border-t border-slate-100 pt-3 space-y-2.5">
+                <label for="shop-printer-select" class="block text-xs font-semibold text-slate-600">Default Counter Printer</label>
+                <select id="shop-printer-select" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
+                <div>
+                  <p class="text-xs font-semibold text-slate-600 mb-1.5">Enable Multiple Printers for QR Printing</p>
+                  <div id="shop-qr-printers-checklist" class="space-y-1.5 bg-slate-50 border border-slate-200 rounded-xl p-2.5 max-h-36 overflow-y-auto"></div>
+                </div>
+                <div class="flex gap-2">
+                  <input id="shop-new-printer" type="text" placeholder="Add new printer name (e.g. Epson L3110)" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <button id="btn-add-printer" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold whitespace-nowrap">+ Add</button>
+                </div>
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer pt-1">
+                  <input id="shop-autoprint-toggle" type="checkbox" checked class="rounded text-indigo-600 w-4 h-4" />
+                  <span>Auto-Print immediately when customer pays</span>
+                </label>
+              </div>
+
+              <button id="btn-save-settings" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+                Save Shop Settings
+              </button>
+            </div>
+          </div>
+
+          <!-- Printable Counter QR Standee (Editable) -->
+          <div id="qr-standee-card" class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-6 text-center space-y-4 shadow-md">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] uppercase tracking-wider font-bold text-indigo-300">Shop QR Poster</span>
+              <button id="btn-edit-standee" type="button" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1 transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                <span>Edit Poster</span>
+              </button>
+            </div>
+
+            <!-- Collapsible Poster Editor -->
+            <div id="standee-editor" class="hidden bg-white text-slate-900 rounded-xl p-3.5 text-left space-y-2.5 shadow-inner">
+              <div>
+                <label for="poster-shop-name" class="block text-[11px] font-bold text-slate-600 mb-0.5">Shop Name</label>
+                <input id="poster-shop-name" type="text" value="Loknath Xerox Center" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label for="poster-heading" class="block text-[11px] font-bold text-slate-600 mb-0.5">Poster Heading</label>
+                <input id="poster-heading" type="text" value="Scan to Upload & Print" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label for="poster-subtext" class="block text-[11px] font-bold text-slate-600 mb-0.5">Instructions Line</label>
+                <input id="poster-subtext" type="text" value="1. Scan QR • 2. Upload File • 3. Pay Online • 4. Collect Print" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label for="poster-contact" class="block text-[11px] font-bold text-slate-600 mb-0.5">Shop Phone / Address (optional)</label>
+                <input id="poster-contact" type="text" placeholder="e.g., Mob: 9876543210 • Station Road" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label for="poster-ad1" class="block text-[11px] font-bold text-slate-600 mb-0.5">Advertisement / Offer Line 1</label>
+                <input id="poster-ad1" type="text" placeholder="e.g., Online Form Fillup, PAN &amp; Passport Photo Available!" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label for="poster-ad2" class="block text-[11px] font-bold text-slate-600 mb-0.5">Extra Advertisement Line 2</label>
+                <input id="poster-ad2" type="text" placeholder="e.g., Bulk Xerox Special Discount &bull; Fast Service!" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <div class="grid grid-cols-2 gap-2 items-center pt-1">
+                <select id="poster-theme" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                  <option value="indigo">Theme: Indigo Dark</option>
+                  <option value="emerald">Theme: Emerald</option>
+                  <option value="saffron">Theme: Saffron Orange</option>
+                  <option value="royal">Theme: Royal Maroon</option>
+                  <option value="ocean">Theme: Ocean Blue</option>
+                  <option value="sunset">Theme: Sunset Violet</option>
+                  <option value="classic">Theme: Classic B&amp;W</option>
+                  <option value="custom">Theme: Custom Colors</option>
+                </select>
+                <select id="poster-qr-size" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                  <option value="128">QR: Compact</option>
+                  <option value="160" selected>QR: Standard</option>
+                  <option value="200">QR: Large</option>
+                </select>
+              </div>
+
+              <!-- Custom Colors Row -->
+              <div id="poster-custom-colors" class="hidden grid grid-cols-2 gap-2 pt-1">
+                <label class="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-600 bg-slate-50 px-2 py-1 rounded-lg border border-slate-200">
+                  <span>Bg Color</span>
+                  <input id="poster-bg-color" type="color" value="#1e1b4b" class="w-6 h-6 rounded cursor-pointer border-0" />
+                </label>
+                <label class="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-600 bg-slate-50 px-2 py-1 rounded-lg border border-slate-200">
+                  <span>Text Color</span>
+                  <input id="poster-text-color" type="color" value="#ffffff" class="w-6 h-6 rounded cursor-pointer border-0" />
+                </label>
+              </div>
+
+              <!-- Shop Logo / Photo Upload -->
+              <div class="border-t border-slate-200 pt-2 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="poster-photo-input" class="flex-1 py-1.5 px-2.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold text-center cursor-pointer transition">
+                    + Upload Shop Logo / Photo
+                    <input id="poster-photo-input" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <select id="poster-photo-shape" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                    <option value="circle">Circle</option>
+                    <option value="banner">Banner</option>
+                  </select>
+                  <button id="btn-poster-clear-photo" type="button" class="hidden px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Remove</button>
+                </div>
+                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input id="poster-show-rates" type="checkbox" checked class="rounded text-indigo-600 w-3.5 h-3.5" />
+                  <span>Show Rates on Poster</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="standee-photo-wrap" class="hidden flex justify-center">
+              <img id="standee-photo-img" src="" alt="Shop Logo" class="w-20 h-20 object-cover rounded-full border-2 border-white/60 shadow-md" />
+            </div>
+            <div>
+              <p id="standee-shop-name" class="text-xs uppercase tracking-widest opacity-80 font-bold">Loknath Xerox Center</p>
+              <h3 id="standee-heading" class="text-xl font-extrabold mt-1">Scan to Upload &amp; Print</h3>
+              <p id="standee-subtext" class="text-xs text-slate-300 mt-1">1. Scan QR &bull; 2. Upload File &bull; 3. Pay Online &bull; 4. Collect Print</p>
+            </div>
+            <div class="flex justify-center">
+              <div id="standee-qr" class="bg-white p-3 rounded-2xl shadow-lg inline-block"></div>
+            </div>
+            <div id="standee-rates-box" class="bg-white/10 rounded-xl p-3 text-xs space-y-1 text-left border border-white/15">
+              <div class="flex justify-between">
+                <span class="opacity-80">Single Side:</span>
+                <span id="standee-single-rates" class="font-bold">B&amp;W &#8377;2 &bull; Color &#8377;10</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="opacity-80">Both Side (Back-to-Back):</span>
+                <span id="standee-duplex-rates" class="font-bold text-amber-300">B&amp;W &#8377;3 &bull; Color &#8377;18</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="opacity-80">ID Card (Front+Back):</span>
+                <span id="standee-id-rates" class="font-bold text-emerald-300">B&amp;W &#8377;10 &bull; Color &#8377;20</span>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <p class="text-xs opacity-90 font-medium">UPI: <span id="standee-upi-label" class="font-bold">loknathxerox@upi</span></p>
+              <p id="standee-contact-label" class="hidden text-xs opacity-80 font-medium"></p>
+            </div>
+            <div id="standee-ad-box" class="hidden rounded-xl p-2.5 bg-amber-400/20 border border-amber-300/40 text-xs space-y-0.5">
+              <p id="standee-ad1-label" class="font-extrabold text-amber-200"></p>
+              <p id="standee-ad2-label" class="font-medium text-white/90"></p>
+            </div>
+            <button id="btn-print-standee" type="button" class="w-full py-2.5 rounded-xl bg-white text-slate-900 hover:bg-indigo-50 border border-slate-200 font-bold text-sm flex items-center justify-center gap-2 transition">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>Print Shop QR Poster</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: DAILY / 7-DAY / MONTHLY REPORTS ==================== -->
+    <section id="view-reports" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Sales, Payment &amp; Feedback Report</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Track customer name, mobile, quantity, price, total paid, and feedback</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+            <button id="rep-btn-daily" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">Daily</button>
+            <button id="rep-btn-7day" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">7 Days</button>
+            <button id="rep-btn-monthly" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Monthly</button>
+          </div>
+          <button id="btn-rep-csv" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Export CSV</span>
+          </button>
+          <button id="btn-rep-print" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Print Report</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Total Orders</p>
+          <p id="rep-kpi-orders" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Total Quantity (Pgs/Sets)</p>
+          <p id="rep-kpi-qty" class="text-2xl font-extrabold text-indigo-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Total Amount Paid</p>
+          <p id="rep-kpi-paid" class="text-2xl font-extrabold text-emerald-600 mt-1">&#8377;0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Pending Payment</p>
+          <p id="rep-kpi-pending" class="text-2xl font-extrabold text-amber-600 mt-1">&#8377;0</p>
+        </div>
+      </div>
+
+      <!-- Report Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="py-3 px-4 font-bold">Date</th>
+                <th class="py-3 px-4 font-bold">Name</th>
+                <th class="py-3 px-4 font-bold">Mobile</th>
+                <th class="py-3 px-4 font-bold">Job</th>
+                <th class="py-3 px-4 font-bold text-right">Qty</th>
+                <th class="py-3 px-4 font-bold text-right">Price</th>
+                <th class="py-3 px-4 font-bold text-right">Total</th>
+                <th class="py-3 px-4 font-bold">Paid</th>
+                <th class="py-3 px-4 font-bold">Feedback</th>
+              </tr>
+            </thead>
+            <tbody id="rep-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive On-Page Crop Modal -->
+    <div id="crop-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">Easy Crop (<span id="crop-side-title">Front Side</span>)</h3>
+            <p class="text-xs text-slate-500">Drag the 4 green corners, drag inside to move, or tap a 1-click preset</p>
+          </div>
+          <button id="btn-crop-close" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- 1-Tap Crop Presets & Straighten -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-crop-autodetect" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+              <span>Auto Detect Card</span>
+            </button>
+            <button id="btn-crop-idratio" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition">
+              ID Card Ratio (85.6&times;54)
+            </button>
+            <button id="btn-crop-full" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+              Full Image
+            </button>
+          </div>
+          <button id="btn-crop-rot90" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 transition">
+            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+            <span>90&deg;</span>
+          </button>
+        </div>
+
+        <div class="bg-slate-100 rounded-xl p-3 flex justify-center overflow-hidden">
+          <canvas id="crop-canvas" width="560" height="360" class="max-w-full h-auto rounded-lg border border-slate-300 cursor-move touch-none bg-white"></canvas>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 rounded-xl px-3 py-2 border border-slate-200">
+          <div class="flex items-center gap-2 flex-1 min-w-[180px]">
+            <span class="text-xs font-semibold text-slate-600 whitespace-nowrap">Straighten:</span>
+            <input id="crop-tilt" type="range" min="-15" max="15" step="0.5" value="0" class="w-full" />
+            <span id="crop-tilt-val" class="text-xs font-bold text-indigo-700 w-10 text-right">0&deg;</span>
+          </div>
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input id="crop-enhance-chk" type="checkbox" checked class="rounded text-indigo-600 w-3.5 h-3.5" />
+            <span>Auto-Enhance Print</span>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <button id="btn-crop-reset" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            Reset Original
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="btn-crop-cancel" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">
+              Cancel
+            </button>
+            <button id="btn-crop-apply" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition">
+              Apply Crop to Page
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ==================== STATE ====================
+    const state = {
+      activeTab: 'doc',
+      shopUpi: 'loknathxerox@upi',
+      rateBW: 2,
+      rateColor: 10,
+      rateBWDuplex: 3,
+      rateColorDuplex: 18,
+      rateIdBW: 10,
+      rateIdColor: 20,
+      printers: ['Epson L3250 (Color + B&W)', 'HP LaserJet M1005 (B&W)', 'Canon PIXMA G3010', 'Brother HL-L2321D'],
+      selectedPrinter: 'Epson L3250 (Color + B&W)',
+      enabledQrPrinters: ['Epson L3250 (Color + B&W)', 'HP LaserJet M1005 (B&W)', 'Canon PIXMA G3010', 'Brother HL-L2321D'],
+      autoPrintOnPay: true,
+      autoSelectFreePrinter: true,
+      printerBusyUntil: {},
+      reportPeriod: 'daily',
+      poster: {
+        shopName: 'Loknath Xerox Center',
+        heading: 'Scan to Upload & Print',
+        subtext: '1. Scan QR • 2. Upload File • 3. Pay Online • 4. Collect Print',
+        contact: '',
+        ad1: 'Online Form Fillup, Aadhaar/PAN Print & Photo Available!',
+        ad2: '',
+        theme: 'indigo',
+        bgColor: '#1e1b4b',
+        textColor: '#ffffff',
+        qrSize: 160,
+        photoUrl: '',
+        photoShape: 'circle',
+        showRates: true
+      },
+      doc: {
+        fileName: '',
+        fileSize: '',
+        fileType: '',
+        previewUrl: '',
+        textPreview: '',
+        customerName: '',
+        paperSize: 'A4',
+        pageRange: '',
+        pages: 1,
+        copies: 1,
+        colorMode: 'bw',
+        duplex: false,
+        paid: false,
+        token: ''
+      },
+      idCard: {
+        activeSide: 'front',
+        layout: 'side-by-side',
+        pagePos: 'top',
+        printType: 'color',
+        cutMarks: true,
+        paid: false,
+        autoOnUpload: true,
+        front: { img: null, rawImg: null, name: '', zoom: 100, angle: 0, rot90: 0, panX: 0, panY: 0, bright: 100, contrast: 100, bw: false },
+        back:  { img: null, rawImg: null, name: '', zoom: 100, angle: 0, rot90: 0, panX: 0, panY: 0, bright: 100, contrast: 100, bw: false }
+      },
+      queue: [
+        { id: 'LX-101', customer: 'Debashis Pal', mobile: '9832145670', desc: 'Land Deed Copy (B&W)', qty: 10, unitPrice: 2, amount: 20, paid: true, printed: true, feedback: '5★ Clear print', ts: Date.now() - 10 * 86400000 },
+        { id: 'LX-102', customer: 'Moumita Sen', mobile: '9733489012', desc: 'Voter ID Front+Back (Color)', qty: 1, unitPrice: 20, amount: 20, paid: true, printed: true, feedback: '5★ Fast service', ts: Date.now() - 3 * 86400000 },
+        { id: 'LX-103', customer: 'Suman Mondal', mobile: '9434112233', desc: 'Aadhaar ID Front+Back (Color)', qty: 1, unitPrice: 20, amount: 20, paid: true, printed: false, feedback: '5★ Good quality', ts: Date.now() - 3600000 },
+        { id: 'LX-104', customer: 'Ananya Roy', mobile: '8918223344', desc: 'College Notes.pdf (12 pgs, B&W)', qty: 12, unitPrice: 2, amount: 24, paid: false, printed: false, feedback: '', ts: Date.now() - 600000 }
+      ],
+      nextTokenNum: 105
+    };
+
+    // ==================== HELPERS ====================
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const box = $('toast-box');
+      $('toast-msg').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    function renderQR(containerId, text, size = 128) {
+      const el = $(containerId);
+      if (!el) return;
+      el.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(el, { text, width: size, height: size, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+        return;
+      }
+      // Deterministic crisp SVG QR fallback when offline
+      const n = 21;
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const isFinder = (r, c, fr, fc) => {
+        const dr = r - fr, dc = c - fc;
+        if (dr < 0 || dr > 6 || dc < 0 || dc > 6) return null;
+        if (dr === 0 || dr === 6 || dc === 0 || dc === 6) return true;
+        if (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4) return true;
+        return false;
+      };
+      let rects = '';
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          let dark = isFinder(r, c, 0, 0);
+          if (dark === null) dark = isFinder(r, c, 0, n - 7);
+          if (dark === null) dark = isFinder(r, c, n - 7, 0);
+          if (dark === null) {
+            const bit = ((hash >>> ((r * n + c) % 24)) ^ (r * 7 + c * 13)) & 1;
+            dark = bit === 1;
+          }
+          if (dark) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0f172a"/>`;
+        }
+      }
+      el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" width="${size}" height="${size}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#ffffff"/>${rects}</svg>`;
+    }
+
+    function buildUpiUri(amount) {
+      return `upi://pay?pa=${encodeURIComponent(state.shopUpi)}&pn=${encodeURIComponent('Loknath Xerox Center')}&am=${amount}&cu=INR`;
+    }
+
+    function saveShopPrefs() {
+      try {
+        localStorage.setItem('lx_shop_prefs', JSON.stringify({
+          shopUpi: state.shopUpi,
+          rateBW: state.rateBW,
+          rateColor: state.rateColor, rateBWDuplex: state.rateBWDuplex, rateColorDuplex: state.rateColorDuplex, rateIdBW: state.rateIdBW, rateIdColor: state.rateIdColor,
+          printers: state.printers,
+          selectedPrinter: state.selectedPrinter, enabledQrPrinters: state.enabledQrPrinters,
+          autoPrintOnPay: state.autoPrintOnPay, poster: state.poster
+        }));
+      } catch (e) {}
+    }
+
+    function loadShopPrefs() {
+      try {
+        const raw = localStorage.getItem('lx_shop_prefs');
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p.shopUpi) state.shopUpi = p.shopUpi;
+        if (p.rateBW) state.rateBW = p.rateBW;
+        if (p.rateColor) state.rateColor = p.rateColor;
+        if (p.rateBWDuplex) state.rateBWDuplex = p.rateBWDuplex;
+        if (p.rateColorDuplex) state.rateColorDuplex = p.rateColorDuplex;
+        if (p.rateIdBW) state.rateIdBW = p.rateIdBW;
+        if (p.rateIdColor) state.rateIdColor = p.rateIdColor;
+        if (Array.isArray(p.printers) && p.printers.length) state.printers = p.printers;
+        if (p.selectedPrinter) state.selectedPrinter = p.selectedPrinter;
+        if (Array.isArray(p.enabledQrPrinters) && p.enabledQrPrinters.length) state.enabledQrPrinters = p.enabledQrPrinters;
+        if (typeof p.autoPrintOnPay === 'boolean') state.autoPrintOnPay = p.autoPrintOnPay;
+        if (p.poster) state.poster = { ...state.poster, ...p.poster };
+      } catch (e) {}
+    }
+
+    function getActiveQrPrinters() {
+      const active = state.printers.filter(p => state.enabledQrPrinters.includes(p));
+      return active.length ? active : [state.printers[0]];
+    }
+
+    function getCustomerPrinterLabel(name) {
+      const active = getActiveQrPrinters();
+      const idx = active.indexOf(name);
+      return idx >= 0 ? `Printer ${idx + 1}` : 'Printer 1';
+    }
+
+    function syncPrinterUI() {
+      const sel = $('shop-printer-select');
+      if (sel) {
+        sel.innerHTML = state.printers.map((p, i) => `<option value="${p.replace(/"/g, '&quot;')}">Printer ${i + 1} — ${p}</option>`).join('');
+        sel.value = state.selectedPrinter;
+      }
+      const chkBox = $('shop-qr-printers-checklist');
+      if (chkBox) {
+        chkBox.innerHTML = state.printers.map((p, i) => {
+          const checked = state.enabledQrPrinters.includes(p) ? 'checked' : '';
+          return `<label class="flex items-center justify-between gap-2 text-xs text-slate-700 cursor-pointer py-0.5">
+            <span class="inline-flex items-center gap-2 truncate">
+              <input type="checkbox" data-qr-printer="${p.replace(/"/g, '&quot;')}" ${checked} class="qr-printer-chk rounded text-indigo-600 w-3.5 h-3.5" />
+              <span class="truncate"><strong>P${i + 1}:</strong> ${p}</span>
+            </span>
+          </label>`;
+        }).join('');
+      }
+      if ($('shop-autoprint-toggle')) $('shop-autoprint-toggle').checked = state.autoPrintOnPay;
+      if ($('shop-upi-input')) $('shop-upi-input').value = state.shopUpi;
+      if ($('shop-rate-bw')) $('shop-rate-bw').value = state.rateBW;
+      if ($('shop-rate-color')) $('shop-rate-color').value = state.rateColor;
+      if ($('shop-rate-id-bw')) $('shop-rate-id-bw').value = state.rateIdBW;
+      if ($('shop-rate-id-color')) $('shop-rate-id-color').value = state.rateIdColor;
+      if ($('shop-rate-bw-duplex')) $('shop-rate-bw-duplex').value = state.rateBWDuplex;
+      if ($('shop-rate-color-duplex')) $('shop-rate-color-duplex').value = state.rateColorDuplex;
+      if ($('standee-single-rates')) $('standee-single-rates').textContent = `B&W ₹${state.rateBW} • Color ₹${state.rateColor}`;
+      if ($('standee-duplex-rates')) $('standee-duplex-rates').textContent = `B&W ₹${state.rateBWDuplex} • Color ₹${state.rateColorDuplex}`;
+      if ($('standee-id-rates')) $('standee-id-rates').textContent = `B&W ₹${state.rateIdBW} • Color ₹${state.rateIdColor}`;
+      if ($('standee-upi-label')) $('standee-upi-label').textContent = state.shopUpi;
+      const custLabel = getCustomerPrinterLabel(state.selectedPrinter);
+      if ($('doc-active-printer')) $('doc-active-printer').textContent = custLabel;
+      if ($('id-active-printer')) $('id-active-printer').textContent = custLabel;
+      const apText = state.autoPrintOnPay ? 'Auto-Print ON' : 'Manual Print';
+      if ($('doc-autoprint-pill')) {
+        $('doc-autoprint-pill').textContent = apText;
+        $('doc-autoprint-pill').className = state.autoPrintOnPay ? 'font-bold text-emerald-700' : 'font-bold text-slate-500';
+      }
+      if ($('id-autoprint-pill')) {
+        $('id-autoprint-pill').textContent = apText;
+        $('id-autoprint-pill').className = state.autoPrintOnPay ? 'text-emerald-700 font-bold' : 'text-slate-500 font-bold';
+      }
+    }
+
+    function syncPosterUI() {
+      const po = state.poster;
+      if ($('poster-shop-name')) $('poster-shop-name').value = po.shopName;
+      if ($('poster-heading')) $('poster-heading').value = po.heading;
+      if ($('poster-subtext')) $('poster-subtext').value = po.subtext;
+      if ($('poster-contact')) $('poster-contact').value = po.contact;
+      if ($('poster-ad1')) $('poster-ad1').value = po.ad1 || '';
+      if ($('poster-ad2')) $('poster-ad2').value = po.ad2 || '';
+      if ($('poster-theme')) $('poster-theme').value = po.theme;
+      if ($('poster-qr-size')) $('poster-qr-size').value = String(po.qrSize || 160);
+      if ($('poster-bg-color')) $('poster-bg-color').value = po.bgColor || '#1e1b4b';
+      if ($('poster-text-color')) $('poster-text-color').value = po.textColor || '#ffffff';
+      if ($('poster-photo-shape')) $('poster-photo-shape').value = po.photoShape || 'circle';
+      if ($('poster-show-rates')) $('poster-show-rates').checked = po.showRates;
+      if ($('poster-custom-colors')) $('poster-custom-colors').classList.toggle('hidden', po.theme !== 'custom');
+
+      const hasAd = Boolean((po.ad1 || '').trim() || (po.ad2 || '').trim());
+      if ($('standee-ad-box')) $('standee-ad-box').classList.toggle('hidden', !hasAd);
+      if ($('standee-ad1-label')) {
+        $('standee-ad1-label').textContent = po.ad1 || '';
+        $('standee-ad1-label').classList.toggle('hidden', !(po.ad1 || '').trim());
+      }
+      if ($('standee-ad2-label')) {
+        $('standee-ad2-label').textContent = po.ad2 || '';
+        $('standee-ad2-label').classList.toggle('hidden', !(po.ad2 || '').trim());
+      }
+
+      if ($('standee-photo-wrap') && $('standee-photo-img')) {
+        const hasPhoto = Boolean(po.photoUrl);
+        $('standee-photo-wrap').classList.toggle('hidden', !hasPhoto);
+        if ($('btn-poster-clear-photo')) $('btn-poster-clear-photo').classList.toggle('hidden', !hasPhoto);
+        if (hasPhoto) {
+          $('standee-photo-img').src = po.photoUrl;
+          $('standee-photo-img').className = po.photoShape === 'banner'
+            ? 'w-full max-h-28 object-cover rounded-xl border border-white/40 shadow-md'
+            : 'w-20 h-20 object-cover rounded-full border-2 border-white/60 shadow-md';
+        }
+      }
+
+      if ($('standee-shop-name')) $('standee-shop-name').textContent = po.shopName || 'Loknath Xerox Center';
+      if ($('standee-heading')) $('standee-heading').textContent = po.heading || 'Scan to Upload & Print';
+      if ($('standee-subtext')) $('standee-subtext').textContent = po.subtext || '';
+      if ($('standee-rates-box')) $('standee-rates-box').classList.toggle('hidden', !po.showRates);
+      if ($('standee-contact-label')) {
+        $('standee-contact-label').textContent = po.contact;
+        $('standee-contact-label').classList.toggle('hidden', !po.contact.trim());
+      }
+
+      const card = $('qr-standee-card');
+      if (card) {
+        card.style.backgroundColor = '';
+        card.style.color = '';
+        const themeMap = {
+          indigo:  'bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-6 text-center space-y-4 shadow-md',
+          emerald: 'bg-gradient-to-br from-emerald-900 to-teal-950 text-white rounded-2xl p-6 text-center space-y-4 shadow-md',
+          saffron: 'bg-gradient-to-br from-orange-600 to-amber-800 text-white rounded-2xl p-6 text-center space-y-4 shadow-md',
+          royal:   'bg-gradient-to-br from-rose-900 to-red-950 text-white rounded-2xl p-6 text-center space-y-4 shadow-md',
+          ocean:   'bg-gradient-to-br from-sky-800 to-blue-950 text-white rounded-2xl p-6 text-center space-y-4 shadow-md',
+          sunset:  'bg-gradient-to-br from-purple-800 to-fuchsia-950 text-white rounded-2xl p-6 text-center space-y-4 shadow-md',
+          classic: 'bg-white text-slate-900 border-2 border-slate-900 rounded-2xl p-6 text-center space-y-4 shadow-md',
+          custom:  'rounded-2xl p-6 text-center space-y-4 shadow-md border border-slate-300'
+        };
+        card.className = themeMap[po.theme] || themeMap.indigo;
+        if (po.theme === 'custom') {
+          card.style.backgroundColor = po.bgColor || '#1e1b4b';
+          card.style.color = po.textColor || '#ffffff';
+        }
+      }
+    }
+
+    function isPrinterBusy(name) {
+      return (state.printerBusyUntil[name] || 0) > Date.now();
+    }
+
+    function markPrinterBusy(name, seconds = 8) {
+      state.printerBusyUntil[name] = Date.now() + seconds * 1000;
+      if (state.autoSelectFreePrinter) {
+        const free = getActiveQrPrinters().find(p => !isPrinterBusy(p));
+        if (free && free !== state.selectedPrinter) {
+          state.selectedPrinter = free;
+          syncPrinterUI();
+      syncPosterUI();
+        }
+      }
+      renderPrinterStatuses();
+      setTimeout(() => {
+        renderPrinterStatuses();
+        syncPrinterUI();
+      }, seconds * 1000 + 150);
+    }
+
+    function renderPrinterStatuses() {
+      const box = $('printer-status-list');
+      if (box) {
+        box.innerHTML = getActiveQrPrinters().map((p, i) => {
+          const busy = isPrinterBusy(p);
+          const rem = busy ? Math.ceil((state.printerBusyUntil[p] - Date.now()) / 1000) : 0;
+          const isSel = p === state.selectedPrinter;
+          return `<button type="button" data-pick-printer="${p.replace(/"/g, '&quot;')}" class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition ${isSel ? 'border-indigo-600 bg-indigo-50 text-indigo-900' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}">
+            <span class="w-2 h-2 rounded-full ${busy ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'}"></span>
+            <span>Printer ${i + 1} (${p})</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${busy ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${busy ? `Busy (${rem}s)` : 'Available'}</span>
+          </button>`;
+        }).join('');
+      }
+
+      // Customer-facing selectable printer buttons: Printer 1, Printer 2 ... (only Available can be selected)
+      const custHtml = getActiveQrPrinters().map((p, i) => {
+        const busy = isPrinterBusy(p);
+        const isSel = p === state.selectedPrinter;
+        const cls = busy
+          ? 'border-amber-200 bg-amber-50/70 text-amber-700 cursor-not-allowed opacity-75'
+          : isSel
+            ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs cursor-pointer'
+            : 'border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50 text-slate-700 cursor-pointer';
+        return `<button type="button" data-cust-printer="${p.replace(/"/g, '&quot;')}" ${busy ? 'disabled' : ''} class="inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[10px] font-bold transition ${cls}">
+          <span class="w-1.5 h-1.5 rounded-full ${busy ? 'bg-amber-500' : isSel ? 'bg-emerald-300' : 'bg-emerald-500'}"></span>
+          <span>Printer ${i + 1}</span>
+          <span class="${isSel && !busy ? 'text-indigo-100' : busy ? 'text-amber-700' : 'text-emerald-700'}">${busy ? '(Busy)' : '(Available)'}</span>
+        </button>`;
+      }).join('');
+      if ($('doc-printer-pills')) $('doc-printer-pills').innerHTML = custHtml;
+      if ($('id-printer-pills')) $('id-printer-pills').innerHTML = custHtml;
+    }
+
+    function getFilteredReportRows() {
+      const now = Date.now();
+      const days = state.reportPeriod === 'daily' ? 1 : state.reportPeriod === '7day' ? 7 : 30;
+      const cutoff = now - days * 86400000;
+      return state.queue.filter(r => (r.ts || now) >= cutoff);
+    }
+
+    function renderReports() {
+      const rows = getFilteredReportRows();
+      ['daily', '7day', 'monthly'].forEach((p) => {
+        const b = $(`rep-btn-${p}`);
+        if (!b) return;
+        b.className = state.reportPeriod === p
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+      });
+
+      const totalOrders = rows.length;
+      const totalQty = rows.reduce((acc, r) => acc + (r.qty || 1), 0);
+      const totalPaid = rows.filter(r => r.paid).reduce((acc, r) => acc + (r.amount || 0), 0);
+      const totalPending = rows.filter(r => !r.paid).reduce((acc, r) => acc + (r.amount || 0), 0);
+
+      $('rep-kpi-orders').textContent = totalOrders;
+      $('rep-kpi-qty').textContent = totalQty;
+      $('rep-kpi-paid').textContent = `₹${totalPaid}`;
+      $('rep-kpi-pending').textContent = `₹${totalPending}`;
+
+      const tbody = $('rep-table-body');
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-slate-400 text-sm">No records in this period.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((r) => {
+        const dt = new Date(r.ts || Date.now()).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const paidBadge = r.paid
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Paid</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Pending</span>';
+        return `<tr class="hover:bg-slate-50/70">
+          <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${dt}</td>
+          <td class="py-3 px-4 font-semibold text-slate-900">${r.customer || 'Walk-in'}</td>
+          <td class="py-3 px-4 text-slate-600">${r.mobile || '—'}</td>
+          <td class="py-3 px-4 text-xs text-slate-600">${r.desc}</td>
+          <td class="py-3 px-4 text-right font-semibold">${r.qty || 1}</td>
+          <td class="py-3 px-4 text-right text-slate-600">&#8377;${r.unitPrice || r.amount}</td>
+          <td class="py-3 px-4 text-right font-bold text-slate-900">&#8377;${r.amount}</td>
+          <td class="py-3 px-4">${paidBadge}</td>
+          <td class="py-3 px-4 text-xs text-slate-600">${r.feedback || '<span class="text-slate-400">—</span>'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    let activePrintKind = '';
+    window.addEventListener('afterprint', () => {
+      if (activePrintKind === 'doc' && state.doc.paid) {
+        if ($('doc-print-status')) {
+          $('doc-print-status').textContent = 'Printed Successfully';
+          $('doc-print-status').className = 'text-emerald-700 font-bold';
+        }
+        const job = state.queue.find(q => q.id === state.doc.token);
+        if (job) { job.printed = true; renderQueue(); }
+        showToast('Document printed successfully!');
+      } else if (activePrintKind === 'id' && state.idCard.paid) {
+        if ($('id-print-status')) {
+          $('id-print-status').textContent = 'Printed Successfully';
+          $('id-print-status').className = 'text-emerald-700 font-bold';
+        }
+        showToast('ID Card sheet printed successfully!');
+      }
+      activePrintKind = '';
+    });
+
+    function triggerDocPrint() {
+      activePrintKind = 'doc';
+      const pa = $('print-area');
+      pa.classList.remove('hidden');
+      if (state.doc.previewUrl) {
+        pa.innerHTML = `<div style="padding:20px;text-align:center;"><img src="${state.doc.previewUrl}" style="max-width:100%;max-height:95vh;" /></div>`;
+      } else if (state.doc.textPreview) {
+        const safeTxt = state.doc.textPreview.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        pa.innerHTML = `<div style="padding:32px;font-family:monospace;white-space:pre-wrap;font-size:12px;line-height:1.5;">${safeTxt}</div>`;
+      } else {
+        pa.innerHTML = `<div style="padding:40px;font-family:Inter,sans-serif;"><h2>Loknath Xerox Center — Print Slip #${state.doc.token}</h2><p><strong>Printer:</strong> ${state.selectedPrinter}</p><p><strong>File:</strong> ${state.doc.fileName || 'Uploaded Document'}</p><p><strong>Customer:</strong> ${state.doc.customerName || 'Walk-in'}</p><p><strong>Settings:</strong> ${calcDocTotal().effectivePages} pages × ${state.doc.copies} copies (${state.doc.colorMode.toUpperCase()}, A4)</p><p><strong>Status:</strong> PAID &amp; VERIFIED</p></div>`;
+      }
+      markPrinterBusy(state.selectedPrinter, 8);
+      window.print();
+      pa.classList.add('hidden');
+    }
+
+    function triggerIdPrint() {
+      activePrintKind = 'id';
+      drawIdSheet(true);
+      const dataUrl = $('id-sheet-canvas').toDataURL('image/png');
+      drawIdSheet(false);
+      const pa = $('print-area');
+      pa.classList.remove('hidden');
+      pa.innerHTML = `<img src="${dataUrl}" style="width:100%;height:auto;" />`;
+      markPrinterBusy(state.selectedPrinter, 8);
+      window.print();
+      pa.classList.add('hidden');
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['doc', 'id', 'shop', 'reports'].forEach((t) => {
+        $(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = $(`nav-${t}`);
+        btn.className = t === tab
+          ? 'tab-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition'
+          : 'tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition';
+      });
+      if (tab === 'id') drawIdSheet();
+      if (tab === 'shop') { renderQueue(); renderPrinterStatuses(); }
+      if (tab === 'reports') renderReports();
+    }
+
+    // ==================== TAB 1: QR DOCUMENT PRINT ====================
+    function countPagesFromRange(rangeStr, totalPages) {
+      const clean = (rangeStr || '').trim().toLowerCase();
+      if (!clean || clean === 'all') return totalPages;
+      const picked = new Set();
+      clean.split(',').forEach((part) => {
+        const seg = part.trim();
+        if (!seg) return;
+        if (seg.includes('-')) {
+          const [aStr, bStr] = seg.split('-');
+          const a = parseInt(aStr, 10);
+          const b = parseInt(bStr, 10);
+          if (!isNaN(a) && !isNaN(b) && a >= 1 && b >= a) {
+            for (let p = a; p <= Math.min(b, 500); p++) picked.add(p);
+          }
+        } else {
+          const p = parseInt(seg, 10);
+          if (!isNaN(p) && p >= 1 && p <= 500) picked.add(p);
+        }
+      });
+      return picked.size > 0 ? picked.size : totalPages;
+    }
+
+    function calcDocTotal() {
+      const d = state.doc;
+      const effectivePages = countPagesFromRange(d.pageRange, d.pages);
+      let printCost = 0;
+      if (d.duplex) {
+        const sheets = Math.ceil(effectivePages / 2);
+        const dupRate = d.colorMode === 'bw' ? state.rateBWDuplex : state.rateColorDuplex;
+        printCost = sheets * d.copies * dupRate;
+      } else {
+        const baseRate = d.colorMode === 'bw' ? state.rateBW : state.rateColor;
+        printCost = effectivePages * d.copies * baseRate;
+      }
+      return { effectivePages, printCost, total: printCost };
+    }
+
+    function updateDocUI() {
+      const d = state.doc;
+      const { effectivePages, printCost, total } = calcDocTotal();
+
+      $('rate-bw-label').innerHTML = `&#8377;${state.rateBW}/pg`;
+      $('rate-color-label').innerHTML = `&#8377;${state.rateColor}/pg`;
+
+      $('opt-bw').className = d.colorMode === 'bw'
+        ? 'border-2 border-indigo-600 bg-indigo-50 text-indigo-900 rounded-xl p-3 text-left transition'
+        : 'border border-slate-200 bg-white text-slate-800 rounded-xl p-3 text-left hover:border-slate-300 transition';
+
+      $('opt-color').className = d.colorMode === 'color'
+        ? 'border-2 border-indigo-600 bg-indigo-50 text-indigo-900 rounded-xl p-3 text-left transition'
+        : 'border border-slate-200 bg-white text-slate-800 rounded-xl p-3 text-left hover:border-slate-300 transition';
+
+      const modeText = d.colorMode === 'bw' ? 'B&W' : 'Color';
+      const rangeTag = d.pageRange.trim() ? ` [${d.pageRange.trim()}]` : '';
+      $('doc-summary-line').textContent = `${effectivePages} page${effectivePages > 1 ? 's' : ''}${rangeTag} × ${d.copies} cop${d.copies > 1 ? 'ies' : 'y'} (${modeText}, A4)`;
+      $('doc-subtotal').textContent = `₹${printCost}`;
+      $('doc-total-price').textContent = `₹${total}`;
+      $('doc-pay-btn-amt').textContent = total;
+      $('doc-upi-id-text').textContent = state.shopUpi;
+
+      const badge = $('doc-status-badge');
+      if (d.paid) {
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1';
+        badge.innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Paid &amp; Unlocked';
+        $('doc-payment-box').classList.add('hidden');
+        $('btn-doc-locked-print').classList.add('hidden');
+        $('doc-unlocked-box').classList.remove('hidden');
+        $('doc-token').textContent = `#${d.token}`;
+      } else {
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 flex items-center gap-1';
+        badge.innerHTML = '<i data-lucide="lock" class="w-3.5 h-3.5"></i> Payment Required';
+        $('doc-payment-box').classList.remove('hidden');
+        $('btn-doc-locked-print').classList.remove('hidden');
+        $('doc-unlocked-box').classList.add('hidden');
+        const upiUri = buildUpiUri(total);
+        renderQR('doc-upi-qr', upiUri, 130);
+        if ($('doc-upi-deeplink')) $('doc-upi-deeplink').href = upiUri;
+        if ($('doc-copy-upi-lbl')) $('doc-copy-upi-lbl').textContent = state.shopUpi;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function resetDocPaymentIfChanged() {
+      if (state.doc.paid) {
+        state.doc.paid = false;
+        showToast('Settings changed — please confirm updated payment.');
+      }
+      updateDocUI();
+    }
+
+    // ==================== TAB 2: ID CARD FRONT & BACK EDITOR ====================
+    function calcIdTotal() {
+      const id = state.idCard;
+      const sets = id.layout === 'multi-2' ? 2 : id.layout === 'multi-4' ? 4 : 1;
+      const perSet = id.printType === 'color' ? state.rateIdColor : state.rateIdBW;
+      return sets * perSet;
+    }
+
+    function updateIdPaymentUI() {
+      const total = calcIdTotal();
+      $('id-total-price').textContent = `₹${total}`;
+      $('id-pay-btn-amt').textContent = total;
+      $('id-upi-id-text').textContent = state.shopUpi;
+      if ($('opt-id-color')) $('opt-id-color').textContent = `Color ID Print (₹${state.rateIdColor}/set)`;
+      if ($('opt-id-bw')) $('opt-id-bw').textContent = `B&W Xerox (₹${state.rateIdBW}/set)`;
+
+
+      const badge = $('id-pay-badge');
+      const btnPrint = $('btn-id-print');
+      const btnDl = $('btn-id-download');
+
+      if (state.idCard.paid) {
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1';
+        badge.innerHTML = '<i data-lucide="unlock" class="w-3.5 h-3.5"></i> Paid &amp; Unlocked';
+        $('id-pay-section').classList.add('hidden');
+
+        btnPrint.disabled = false;
+        btnPrint.className = 'py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer';
+        btnDl.disabled = false;
+        btnDl.className = 'py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer';
+      } else {
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 flex items-center gap-1';
+        badge.innerHTML = '<i data-lucide="lock" class="w-3.5 h-3.5"></i> Pay First';
+        $('id-pay-section').classList.remove('hidden');
+        const idUpiUri = buildUpiUri(total);
+        renderQR('id-upi-qr', idUpiUri, 84);
+        if ($('id-upi-deeplink')) $('id-upi-deeplink').href = idUpiUri;
+
+        btnPrint.disabled = true;
+        btnPrint.className = 'py-2.5 px-3 rounded-xl bg-slate-200 text-slate-400 font-bold text-xs sm:text-sm cursor-not-allowed flex items-center justify-center gap-1.5 transition';
+        btnDl.disabled = true;
+        btnDl.className = 'py-2.5 px-3 rounded-xl bg-slate-200 text-slate-400 font-bold text-xs sm:text-sm cursor-not-allowed flex items-center justify-center gap-1.5 transition';
+        if ($('id-receipt-box')) $('id-receipt-box').classList.add('hidden');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function syncIdSliders() {
+      const s = state.idCard[state.idCard.activeSide];
+      $('active-side-label').textContent = state.idCard.activeSide === 'front' ? 'Editing: Front Side' : 'Editing: Back Side';
+      const opPill = $('onpage-side-pill');
+      if (opPill) opPill.textContent = state.idCard.activeSide === 'front' ? 'Editing: FRONT' : 'Editing: BACK';
+      const opPos = $('op-pos-toggle');
+      if (opPos) opPos.textContent = state.idCard.pagePos === 'center' ? 'Page: Center' : 'Page: Top';
+
+      $('btn-edit-front').className = state.idCard.activeSide === 'front'
+        ? 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-xs transition'
+        : 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+      $('btn-edit-back').className = state.idCard.activeSide === 'back'
+        ? 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-xs transition'
+        : 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+
+      $('ctrl-zoom').value = s.zoom;
+      $('val-zoom').textContent = `${s.zoom}%`;
+      $('ctrl-angle').value = s.angle;
+      $('val-angle').textContent = `${s.angle}°`;
+      $('ctrl-panx').value = s.panX;
+      $('val-panx').textContent = s.panX;
+      $('ctrl-pany').value = s.panY;
+      $('val-pany').textContent = s.panY;
+      $('ctrl-bright').value = s.bright;
+      $('val-bright').textContent = `${s.bright}%`;
+      $('ctrl-contrast').value = s.contrast;
+      $('val-contrast').textContent = `${s.contrast}%`;
+      $('ctrl-bw').checked = s.bw;
+    }
+
+    function detectCardBounds(canvasEl) {
+      const sw = canvasEl.width;
+      const sh = canvasEl.height;
+      const ctx = canvasEl.getContext('2d');
+      const d = ctx.getImageData(0, 0, sw, sh).data;
+
+      // Sample outer 3px border pixels and compute median RGB (robust against shadows/outliers)
+      const rs = [], gs = [], bs = [];
+      const addSample = (x, y) => {
+        const i = (y * sw + x) * 4;
+        rs.push(d[i]); gs.push(d[i + 1]); bs.push(d[i + 2]);
+      };
+      for (let x = 0; x < sw; x += Math.max(1, Math.floor(sw / 40))) {
+        addSample(x, 2); addSample(x, sh - 3);
+      }
+      for (let y = 0; y < sh; y += Math.max(1, Math.floor(sh / 40))) {
+        addSample(2, y); addSample(sw - 3, y);
+      }
+      const med = (arr) => { const a = arr.slice().sort((x, y) => x - y); return a[Math.floor(a.length / 2)] || 255; };
+      const bgR = med(rs), bgG = med(gs), bgB = med(bs);
+
+      // Compute combined color-distance + local gradient energy per pixel
+      const score = new Float32Array(sw * sh);
+      for (let y = 1; y < sh - 1; y++) {
+        for (let x = 1; x < sw - 1; x++) {
+          const i = (y * sw + x) * 4;
+          const colorDiff = (Math.abs(d[i] - bgR) + Math.abs(d[i + 1] - bgG) + Math.abs(d[i + 2] - bgB)) / 3;
+          const gx = Math.abs(d[i + 4] - d[i - 4]) + Math.abs(d[i + 5] - d[i - 3]) + Math.abs(d[i + 6] - d[i - 2]);
+          const gy = Math.abs(d[i + sw * 4] - d[i - sw * 4]) + Math.abs(d[i + sw * 4 + 1] - d[i - sw * 4 + 1]) + Math.abs(d[i + sw * 4 + 2] - d[i - sw * 4 + 2]);
+          const edge = (gx + gy) / 6;
+          score[y * sw + x] = colorDiff * 0.7 + edge * 1.4;
+        }
+      }
+
+      // Row & Column energy profiles
+      const rowProf = new Float32Array(sh);
+      const colProf = new Float32Array(sw);
+      for (let y = 1; y < sh - 1; y++) {
+        let sum = 0;
+        for (let x = 1; x < sw - 1; x += 2) sum += score[y * sw + x];
+        rowProf[y] = sum / Math.ceil((sw - 2) / 2);
+      }
+      for (let x = 1; x < sw - 1; x++) {
+        let sum = 0;
+        for (let y = 1; y < sh - 1; y += 2) sum += score[y * sw + x];
+        colProf[x] = sum / Math.ceil((sh - 2) / 2);
+      }
+
+      const findEdges = (prof, len) => {
+        const sorted = Array.from(prof).sort((a, b) => a - b);
+        const baseline = sorted[Math.floor(len * 0.15)] || 0;
+        const peak = sorted[Math.floor(len * 0.90)] || 20;
+        const thresh = baseline + Math.max(8, (peak - baseline) * 0.22);
+        let start = 0, end = len - 1;
+        while (start < len * 0.42 && prof[start] < thresh) start++;
+        while (end > len * 0.58 && prof[end] < thresh) end--;
+        return [start, end];
+      };
+
+      let [top, bottom] = findEdges(rowProf, sh);
+      let [left, right] = findEdges(colProf, sw);
+
+      const cw = right - left + 1;
+      const ch = bottom - top + 1;
+      if (cw < sw * 0.25 || ch < sh * 0.25) {
+        return { left: 0, top: 0, width: sw, height: sh };
+      }
+      const padX = Math.round(cw * 0.01);
+      const padY = Math.round(ch * 0.01);
+      left = Math.max(0, left - padX);
+      top = Math.max(0, top - padY);
+      right = Math.min(sw - 1, right + padX);
+      bottom = Math.min(sh - 1, bottom + padY);
+      return { left, top, width: right - left + 1, height: bottom - top + 1 };
+    }
+
+    function enhanceCanvasPrint(ctx, w, h) {
+      const od = ctx.getImageData(0, 0, w, h);
+      const px = od.data;
+      const hist = new Uint32Array(256);
+      let totalPx = 0;
+      for (let i = 0; i < px.length; i += 4) {
+        const lum = Math.round(0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]);
+        hist[lum]++;
+        totalPx++;
+      }
+      let lo = 0, hi = 255, acc = 0;
+      for (let i = 0; i < 256; i++) {
+        acc += hist[i];
+        if (acc >= totalPx * 0.02) { lo = i; break; }
+      }
+      acc = 0;
+      for (let i = 255; i >= 0; i--) {
+        acc += hist[i];
+        if (acc >= totalPx * 0.02) { hi = i; break; }
+      }
+      const span = Math.max(35, hi - lo);
+      const scale = 255 / span;
+      for (let i = 0; i < px.length; i += 4) {
+        px[i]     = Math.max(0, Math.min(255, Math.round((px[i] - lo) * scale)));
+        px[i + 1] = Math.max(0, Math.min(255, Math.round((px[i + 1] - lo) * scale)));
+        px[i + 2] = Math.max(0, Math.min(255, Math.round((px[i + 2] - lo) * scale)));
+      }
+      ctx.putImageData(od, 0, 0);
+    }
+
+    function autoPerfectImage(sourceImg) {
+      return new Promise((resolve) => {
+        const maxDim = 1400;
+        let sw = sourceImg.width;
+        let sh = sourceImg.height;
+        if (Math.max(sw, sh) > maxDim) {
+          const r = maxDim / Math.max(sw, sh);
+          sw = Math.round(sw * r);
+          sh = Math.round(sh * r);
+        }
+
+        const c = document.createElement('canvas');
+        c.width = sw;
+        c.height = sh;
+        c.getContext('2d').drawImage(sourceImg, 0, 0, sw, sh);
+
+        const b = detectCardBounds(c);
+        const out = document.createElement('canvas');
+        out.width = b.width;
+        out.height = b.height;
+        const octx = out.getContext('2d');
+        octx.drawImage(c, b.left, b.top, b.width, b.height, 0, 0, b.width, b.height);
+        enhanceCanvasPrint(octx, b.width, b.height);
+
+        const enhancedImg = new Image();
+        enhancedImg.onload = () => resolve({ img: enhancedImg, needsRotate: b.height > b.width * 1.1 });
+        enhancedImg.src = out.toDataURL('image/png');
+      });
+    }
+
+    async function runAutoPerfectOnSide(side) {
+      const s = state.idCard[side];
+      const base = s.rawImg || s.img;
+      if (!base) return false;
+      const res = await autoPerfectImage(base);
+      s.img = res.img;
+      s.zoom = 100;
+      s.angle = 0;
+      s.panX = 0;
+      s.panY = 0;
+      s.rot90 = res.needsRotate ? 90 : 0;
+      s.bright = 104;
+      s.contrast = 110;
+      return true;
+    }
+
+    function drawSingleCard(ctx, sideObj, x, y, w, h, label) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(x, y, w, h);
+
+      if (sideObj.img) {
+        const cx = x + w / 2 + (sideObj.panX / 100) * (w * 0.5);
+        const cy = y + h / 2 + (sideObj.panY / 100) * (h * 0.5);
+        const totalRad = ((sideObj.rot90 + sideObj.angle) * Math.PI) / 180;
+        const scaleFit = Math.max(w / sideObj.img.width, h / sideObj.img.height);
+        const finalScale = scaleFit * (sideObj.zoom / 100);
+
+        const forceBW = state.idCard.printType === 'bw' || sideObj.bw;
+        ctx.filter = `brightness(${sideObj.bright}%) contrast(${sideObj.contrast}%) grayscale(${forceBW ? 100 : 0}%)`;
+        ctx.translate(cx, cy);
+        ctx.rotate(totalRad);
+        ctx.drawImage(
+          sideObj.img,
+          -(sideObj.img.width * finalScale) / 2,
+          -(sideObj.img.height * finalScale) / 2,
+          sideObj.img.width * finalScale,
+          sideObj.img.height * finalScale
+        );
+      } else {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 16px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, x + w / 2, y + h / 2 - 6);
+        ctx.font = '12px Inter, sans-serif';
+        ctx.fillText('Upload image or Load Sample', x + w / 2, y + h / 2 + 16);
+      }
+      ctx.restore();
+
+      if (state.idCard.cutMarks) {
+        ctx.save();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(x, y, w, h);
+        ctx.restore();
+      }
+    }
+
+    let cardRegions = [];
+
+    function drawIdSheet(forExport = false) {
+      const canvas = $('id-sheet-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('Loknath Xerox Center — CR80 ID Card Sheet (85.6 × 54 mm)', 36, 28);
+
+      const cardW = 324;
+      const cardH = 204;
+      const gapX = 36;
+      const gapY = 34;
+      cardRegions = [];
+
+      const placeCard = (side, x, y, label) => {
+        drawSingleCard(ctx, state.idCard[side], x, y, cardW, cardH, label);
+        cardRegions.push({ side, x, y, w: cardW, h: cardH });
+        if (!forExport && state.idCard.activeSide === side) {
+          ctx.save();
+          ctx.strokeStyle = '#4f46e5';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x - 2, y - 2, cardW + 4, cardH + 4);
+          ctx.restore();
+        }
+      };
+
+      const layout = state.idCard.layout;
+      const isCenter = state.idCard.pagePos === 'center';
+      if (layout === 'side-by-side') {
+        const startX = (canvas.width - (cardW * 2 + gapX)) / 2;
+        const y = isCenter ? Math.round((canvas.height - cardH) / 2) : 70;
+        placeCard('front', startX, y, 'FRONT SIDE');
+        placeCard('back', startX + cardW + gapX, y, 'BACK SIDE');
+      } else if (layout === 'stacked') {
+        const startX = (canvas.width - cardW) / 2;
+        const totalH = cardH * 2 + gapY;
+        const y = isCenter ? Math.round((canvas.height - totalH) / 2) : 70;
+        placeCard('front', startX, y, 'FRONT SIDE');
+        placeCard('back', startX, y + cardH + gapY, 'BACK SIDE');
+      } else {
+        const rows = layout === 'multi-4' ? 4 : 2;
+        const startX = (canvas.width - (cardW * 2 + gapX)) / 2;
+        const totalH = rows * cardH + (rows - 1) * gapY;
+        const startY = isCenter ? Math.round((canvas.height - totalH) / 2) : 65;
+        for (let r = 0; r < rows; r++) {
+          const y = startY + r * (cardH + gapY);
+          placeCard('front', startX, y, 'FRONT SIDE');
+          placeCard('back', startX + cardW + gapX, y, 'BACK SIDE');
+        }
+      }
+    }
+
+    function createSampleIdImage(isFront) {
+      const c = document.createElement('canvas');
+      c.width = 648;
+      c.height = 408;
+      const g = c.getContext('2d');
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, c.width, c.height);
+
+      // Header stripe
+      g.fillStyle = '#f97316';
+      g.fillRect(0, 0, c.width, 22);
+      g.fillStyle = '#16a34a';
+      g.fillRect(0, 22, c.width, 10);
+
+      g.fillStyle = '#0f172a';
+      g.font = 'bold 24px Inter, sans-serif';
+      g.fillText(isFront ? 'SAMPLE IDENTITY CARD — FRONT' : 'SAMPLE IDENTITY CARD — BACK', 28, 72);
+
+      if (isFront) {
+        g.fillStyle = '#e2e8f0';
+        g.fillRect(28, 100, 140, 170);
+        g.fillStyle = '#64748b';
+        g.font = 'bold 16px Inter, sans-serif';
+        g.fillText('PHOTO', 68, 190);
+
+        g.fillStyle = '#1e293b';
+        g.font = 'bold 20px Inter, sans-serif';
+        g.fillText('Name: Subham Chatterjee', 194, 130);
+        g.font = '18px Inter, sans-serif';
+        g.fillText('DOB: 14/08/1998', 194, 170);
+        g.fillText('Gender: Male', 194, 210);
+        g.fillStyle = '#4f46e5';
+        g.font = 'bold 26px Inter, sans-serif';
+        g.fillText('ID: 4829 1034 9921', 194, 265);
+      } else {
+        g.fillStyle = '#1e293b';
+        g.font = 'bold 20px Inter, sans-serif';
+        g.fillText('Address:', 28, 130);
+        g.font = '18px Inter, sans-serif';
+        g.fillText('42, Station Road, Near Loknath Mandir,', 28, 165);
+        g.fillText('Kolkata, West Bengal - 700032', 28, 195);
+
+        g.fillStyle = '#e2e8f0';
+        g.fillRect(450, 110, 160, 160);
+        g.fillStyle = '#475569';
+        g.font = 'bold 16px Inter, sans-serif';
+        g.fillText('QR CODE', 494, 195);
+      }
+
+      g.fillStyle = '#dc2626';
+      g.fillRect(0, 386, c.width, 22);
+
+      const img = new Image();
+      img.src = c.toDataURL('image/png');
+      return img;
+    }
+
+    // ==================== TAB 3: SHOP QUEUE ====================
+    function renderQueue() {
+      const list = $('queue-list');
+      $('queue-badge').textContent = state.queue.filter(q => !q.printed).length;
+      if (state.queue.length === 0) {
+        list.innerHTML = '<p class="text-sm text-slate-500 text-center py-8">No jobs in print queue.</p>';
+        return;
+      }
+
+      list.innerHTML = state.queue.map((job) => {
+        const statusBadge = job.printed
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Printed</span>'
+          : job.paid
+            ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Paid &bull; Ready</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Unpaid &bull; Locked</span>';
+
+        const actionBtn = job.printed
+          ? ''
+          : job.paid
+            ? `<button data-action="print" data-id="${job.id}" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Release Print</button>`
+            : `<button data-action="mark-paid" data-id="${job.id}" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Mark Paid (&#8377;${job.amount})</button>`;
+
+        return `
+          <div class="border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-sm text-slate-900">#${job.id}</span>
+                <span class="text-sm font-semibold text-slate-800">${job.customer}</span>
+                ${statusBadge}
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${job.desc} &bull; <strong class="text-slate-700">&#8377;${job.amount}</strong></p>
+            </div>
+            <div class="flex items-center gap-2">${actionBtn}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      $('nav-doc').addEventListener('click', () => switchTab('doc'));
+      $('nav-id').addEventListener('click', () => switchTab('id'));
+      $('nav-shop').addEventListener('click', () => switchTab('shop'));
+      $('nav-reports').addEventListener('click', () => switchTab('reports'));
+
+      $('btn-doc-save-fb').addEventListener('click', () => {
+        const fb = $('doc-feedback-input').value.trim();
+        if (!fb) return;
+        const job = state.queue.find(q => q.id === state.doc.token);
+        if (job) job.feedback = fb;
+        $('doc-feedback-input').value = '';
+        showToast('Feedback saved to report!');
+      });
+
+      const handleCustomerPrinterPick = (e) => {
+        const btn = e.target.closest('button[data-cust-printer]');
+        if (!btn || btn.disabled) return;
+        const p = btn.dataset.custPrinter;
+        if (isPrinterBusy(p)) { showToast('That printer is busy. Please pick an Available printer.'); return; }
+        state.selectedPrinter = p;
+        saveShopPrefs();
+        syncPrinterUI();
+        renderPrinterStatuses();
+        showToast(`Selected ${getCustomerPrinterLabel(p)} for printing!`);
+      };
+      $('doc-printer-pills').addEventListener('click', handleCustomerPrinterPick);
+      $('id-printer-pills').addEventListener('click', handleCustomerPrinterPick);
+
+      $('printer-status-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-pick-printer]');
+        if (!btn) return;
+        state.selectedPrinter = btn.dataset.pickPrinter;
+        saveShopPrefs();
+        syncPrinterUI();
+        renderPrinterStatuses();
+        showToast(`Selected printer: ${state.selectedPrinter}`);
+      });
+
+      $('shop-autofree-toggle').addEventListener('change', (e) => {
+        state.autoSelectFreePrinter = e.target.checked;
+      });
+
+      ['daily', '7day', 'monthly'].forEach((p) => {
+        $(`rep-btn-${p}`).addEventListener('click', () => {
+          state.reportPeriod = p;
+          renderReports();
+        });
+      });
+
+      $('btn-rep-csv').addEventListener('click', () => {
+        const rows = getFilteredReportRows();
+        const header = ['Date', 'Token', 'Name', 'Mobile', 'Job', 'Quantity', 'Price', 'Total Amount', 'Paid', 'Feedback'];
+        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const lines = [header.map(esc).join(',')];
+        rows.forEach((r) => {
+          lines.push([
+            new Date(r.ts || Date.now()).toLocaleString('en-IN'),
+            r.id,
+            r.customer || 'Walk-in',
+            r.mobile || '',
+            r.desc,
+            r.qty || 1,
+            r.unitPrice || r.amount,
+            r.amount,
+            r.paid ? 'Paid' : 'Pending',
+            r.feedback || ''
+          ].map(esc).join(','));
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `Loknath_Xerox_${state.reportPeriod}_Report.csv`;
+        link.click();
+        showToast('CSV Report downloaded!');
+      });
+
+      $('btn-rep-print').addEventListener('click', () => {
+        const rows = getFilteredReportRows();
+        const pa = $('print-area');
+        pa.classList.remove('hidden');
+        const totalPaid = rows.filter(r => r.paid).reduce((a, r) => a + (r.amount || 0), 0);
+        const bodyRows = rows.map(r => `<tr>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${new Date(r.ts || Date.now()).toLocaleDateString('en-IN')}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${r.customer || 'Walk-in'}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${r.mobile || '-'}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${r.qty || 1}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">₹${r.unitPrice || r.amount}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">₹${r.amount}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${r.paid ? 'Paid' : 'Pending'}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${r.feedback || '-'}</td>
+        </tr>`).join('');
+        pa.innerHTML = `<div style="padding:24px;font-family:Inter,sans-serif;">
+          <h2 style="margin-bottom:4px;">Loknath Xerox Center — ${state.reportPeriod.toUpperCase()} Report</h2>
+          <p style="font-size:13px;color:#475569;margin-bottom:14px;">Total Paid: ₹${totalPaid} &bull; Orders: ${rows.length}</p>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+            <thead><tr style="background:#f1f5f9;">
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Date</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Name</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Mobile</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Qty</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Price</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Total</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Paid</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Feedback</th>
+            </tr></thead>
+            <tbody>${bodyRows}</tbody>
+          </table>
+        </div>`;
+        window.print();
+        pa.classList.add('hidden');
+      });
+      $('btn-open-standee').addEventListener('click', () => switchTab('shop'));
+
+      // Generate Shop Portal QRs
+      const portalUrl = window.location.href.split('#')[0];
+      renderQR('mini-shop-qr', portalUrl, 68);
+      renderQR('standee-qr', portalUrl, 160);
+
+      function getPrintableFormatLabel(name) {
+        const ext = (name.split('.').pop() || '').toLowerCase();
+        if (['doc', 'docx', 'odt', 'rtf'].includes(ext)) return 'Word Document';
+        if (['xls', 'xlsx', 'ods', 'csv'].includes(ext)) return 'Excel / Spreadsheet';
+        if (['ppt', 'pptx', 'odp'].includes(ext)) return 'PowerPoint';
+        if (ext === 'pdf') return 'PDF Document';
+        if (['txt', 'md', 'html', 'htm', 'xml', 'json'].includes(ext)) return 'Text / Printable';
+        if (['jpg', 'jpeg', 'png', 'webp', 'bmp', 'gif', 'tiff'].includes(ext)) return 'Image';
+        return 'Printable File';
+      }
+
+      // Doc Upload & Settings
+      $('doc-file-input').addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        state.doc.fileName = f.name;
+        state.doc.fileSize = `${Math.max(1, Math.round(f.size / 1024))} KB`;
+        state.doc.fileType = f.type;
+        state.doc.previewUrl = '';
+        state.doc.textPreview = '';
+        const ext = (f.name.split('.').pop() || '').toLowerCase();
+        if (f.type.startsWith('image/')) {
+          state.doc.previewUrl = URL.createObjectURL(f);
+        } else if (['txt', 'csv', 'md', 'json', 'xml'].includes(ext)) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.doc.textPreview = String(reader.result || '').slice(0, 12000);
+          };
+          reader.readAsText(f);
+        }
+        const fmt = getPrintableFormatLabel(f.name);
+        $('doc-file-name').textContent = state.doc.fileName;
+        $('doc-file-meta').textContent = `${fmt} • ${state.doc.fileSize}`;
+        $('doc-file-info').classList.remove('hidden');
+        showToast(`Loaded ${fmt}: "${f.name}"`);
+      });
+
+      $('btn-doc-sample').addEventListener('click', () => {
+        state.doc.fileName = 'WB_Scholarship_Form_2026.pdf';
+        state.doc.fileSize = '420 KB';
+        state.doc.pageRange = '1-4';
+        $('doc-page-range').value = '1-4';
+        $('doc-file-name').textContent = state.doc.fileName;
+        $('doc-file-meta').textContent = state.doc.fileSize;
+        $('doc-file-info').classList.remove('hidden');
+        resetDocPaymentIfChanged();
+        showToast('Sample PDF loaded!');
+      });
+
+      $('btn-doc-clear').addEventListener('click', () => {
+        state.doc.fileName = '';
+        state.doc.previewUrl = '';
+        $('doc-file-input').value = '';
+        $('doc-file-info').classList.add('hidden');
+      });
+
+      $('doc-customer-name').addEventListener('input', (e) => { state.doc.customerName = e.target.value; });
+      $('doc-page-range').addEventListener('input', (e) => {
+        state.doc.pageRange = e.target.value;
+        resetDocPaymentIfChanged();
+      });
+      document.querySelectorAll('.page-range-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.range === 'all' ? '' : btn.dataset.range;
+          state.doc.pageRange = val;
+          $('doc-page-range').value = val;
+          resetDocPaymentIfChanged();
+        });
+      });
+      $('doc-copies').addEventListener('input', (e) => { state.doc.copies = Math.max(1, parseInt(e.target.value, 10) || 1); resetDocPaymentIfChanged(); });
+      $('opt-bw').addEventListener('click', () => { state.doc.colorMode = 'bw'; resetDocPaymentIfChanged(); });
+      $('opt-color').addEventListener('click', () => { state.doc.colorMode = 'color'; resetDocPaymentIfChanged(); });
+      $('doc-duplex').addEventListener('change', (e) => { state.doc.duplex = e.target.checked; resetDocPaymentIfChanged(); });
+
+      document.querySelectorAll('.doc-pm-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pm = btn.dataset.docPm;
+          document.querySelectorAll('.doc-pm-btn').forEach((b) => {
+            b.className = b.dataset.docPm === pm
+              ? 'doc-pm-btn py-1.5 px-1 rounded-lg font-bold bg-indigo-600 text-white transition'
+              : 'doc-pm-btn py-1.5 px-1 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 transition';
+          });
+          ['qr', 'app', 'upiid', 'card'].forEach((k) => {
+            $(`doc-pm-${k}`).classList.toggle('hidden', k !== pm);
+          });
+        });
+      });
+
+      document.querySelectorAll('.id-pm-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pm = btn.dataset.idPm;
+          document.querySelectorAll('.id-pm-btn').forEach((b) => {
+            b.className = b.dataset.idPm === pm
+              ? 'id-pm-btn py-1 rounded font-bold bg-indigo-600 text-white transition'
+              : 'id-pm-btn py-1 rounded font-semibold text-slate-600 hover:bg-slate-100 transition';
+          });
+          ['qr', 'app', 'card'].forEach((k) => {
+            $(`id-pm-${k}`).classList.toggle('hidden', k !== pm);
+          });
+        });
+      });
+
+      $('btn-doc-copy-upi').addEventListener('click', () => {
+        const txt = state.shopUpi;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = txt; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+        showToast(`Copied UPI ID: ${txt}`);
+      });
+
+      $('btn-doc-pay').addEventListener('click', () => {
+        if (!state.doc.fileName) {
+          showToast('Please upload a file (or Load Sample PDF) before paying.');
+          return;
+        }
+        const { total } = calcDocTotal();
+        const token = `LX-${state.nextTokenNum++}`;
+        const txnRef = $('doc-utr').value.trim() || `UPI-${Date.now().toString().slice(-6)}`;
+        state.doc.paid = true;
+        state.doc.token = token;
+        if ($('doc-txn-ref')) $('doc-txn-ref').textContent = txnRef;
+        if ($('doc-print-status')) $('doc-print-status').textContent = state.autoPrintOnPay ? 'Sending to Printer...' : 'Ready to Print';
+        const dCalc = calcDocTotal();
+        const unitP = state.doc.colorMode === 'bw' ? state.rateBW : state.rateColor;
+        state.queue.unshift({
+          id: token,
+          customer: state.doc.customerName.trim() || 'Walk-in Customer',
+          mobile: $('doc-mobile').value.trim(),
+          desc: `${state.doc.fileName || 'Document'} (${dCalc.effectivePages} pgs, ${state.doc.colorMode.toUpperCase()})`,
+          qty: dCalc.effectivePages * state.doc.copies,
+          unitPrice: unitP,
+          amount: total,
+          paid: true,
+          printed: state.autoPrintOnPay,
+          feedback: '',
+          ts: Date.now()
+        });
+        updateDocUI();
+        renderQueue();
+      renderPrinterStatuses();
+        if (state.autoPrintOnPay) {
+          showToast(`Paid ₹${total}! Auto-printing to ${getCustomerPrinterLabel(state.selectedPrinter)}...`);
+          setTimeout(triggerDocPrint, 250);
+        } else {
+          showToast(`Payment ₹${total} verified! Token #${token} unlocked.`);
+        }
+      });
+
+      $('btn-doc-print-now').addEventListener('click', triggerDocPrint);
+
+      $('btn-doc-new-job').addEventListener('click', () => {
+        state.doc.paid = false;
+        state.doc.fileName = '';
+        state.doc.previewUrl = '';
+        $('doc-file-input').value = '';
+        $('doc-file-info').classList.add('hidden');
+        $('doc-utr').value = '';
+        updateDocUI();
+      });
+
+      // ID Card Studio Listeners
+      $('btn-edit-front').addEventListener('click', () => { state.idCard.activeSide = 'front'; syncIdSliders(); drawIdSheet(); });
+      $('btn-edit-back').addEventListener('click', () => { state.idCard.activeSide = 'back'; syncIdSliders(); drawIdSheet(); });
+
+      $('btn-id-autofit').addEventListener('click', () => {
+        const s = state.idCard[state.idCard.activeSide];
+        Object.assign(s, { zoom: 100, angle: 0, panX: 0, panY: 0 });
+        syncIdSliders();
+        drawIdSheet();
+        showToast('Auto-fitted card to frame!');
+      });
+
+      $('btn-id-brighten').addEventListener('click', () => {
+        const s = state.idCard[state.idCard.activeSide];
+        Object.assign(s, { bright: 120, contrast: 112, bw: false });
+        syncIdSliders();
+        drawIdSheet();
+        showToast('Photo brightened!');
+      });
+
+      $('btn-id-clearbw').addEventListener('click', () => {
+        const s = state.idCard[state.idCard.activeSide];
+        Object.assign(s, { bright: 112, contrast: 138, bw: true });
+        syncIdSliders();
+        drawIdSheet();
+        showToast('Crisp B&W Xerox mode applied!');
+      });
+
+      $('btn-id-zoom-in').addEventListener('click', () => {
+        const s = state.idCard[state.idCard.activeSide];
+        s.zoom = Math.min(200, s.zoom + 10);
+        syncIdSliders();
+        drawIdSheet();
+      });
+
+      $('btn-id-zoom-out').addEventListener('click', () => {
+        const s = state.idCard[state.idCard.activeSide];
+        s.zoom = Math.max(50, s.zoom - 10);
+        syncIdSliders();
+        drawIdSheet();
+      });
+
+      // Direct click-to-select & drag-to-move on A4 Preview Canvas
+      let dragState = null;
+      const sheetCanvas = $('id-sheet-canvas');
+      const getCanvasPos = (ev) => {
+        const rect = sheetCanvas.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        return {
+          x: (clientX - rect.left) * (sheetCanvas.width / rect.width),
+          y: (clientY - rect.top) * (sheetCanvas.height / rect.height)
+        };
+      };
+
+      const startDrag = (ev) => {
+        const pos = getCanvasPos(ev);
+        const hit = cardRegions.find(r => pos.x >= r.x && pos.x <= r.x + r.w && pos.y >= r.y && pos.y <= r.y + r.h);
+        if (hit) {
+          state.idCard.activeSide = hit.side;
+          syncIdSliders();
+          drawIdSheet();
+          const s = state.idCard[hit.side];
+          dragState = { startX: pos.x, startY: pos.y, origPanX: s.panX, origPanY: s.panY };
+        }
+      };
+
+      const moveDrag = (ev) => {
+        if (!dragState) return;
+        ev.preventDefault();
+        const pos = getCanvasPos(ev);
+        const s = state.idCard[state.idCard.activeSide];
+        s.panX = Math.max(-100, Math.min(100, Math.round(dragState.origPanX + (pos.x - dragState.startX) * 0.6)));
+        s.panY = Math.max(-100, Math.min(100, Math.round(dragState.origPanY + (pos.y - dragState.startY) * 0.8)));
+        syncIdSliders();
+        drawIdSheet();
+      };
+
+      const endDrag = () => { dragState = null; };
+
+      sheetCanvas.addEventListener('mousedown', startDrag);
+      window.addEventListener('mousemove', moveDrag);
+      window.addEventListener('mouseup', endDrag);
+      sheetCanvas.addEventListener('touchstart', startDrag, { passive: true });
+      sheetCanvas.addEventListener('touchmove', moveDrag, { passive: false });
+      sheetCanvas.addEventListener('touchend', endDrag);
+      sheetCanvas.addEventListener('wheel', (ev) => {
+        ev.preventDefault();
+        const s = state.idCard[state.idCard.activeSide];
+        s.zoom = Math.max(50, Math.min(200, s.zoom + (ev.deltaY < 0 ? 5 : -5)));
+        syncIdSliders();
+        drawIdSheet();
+      }, { passive: false });
+
+      function handleIdUpload(side, file) {
+        if (!file) return;
+        const img = new Image();
+        img.onload = async () => {
+          state.idCard[side].rawImg = img;
+          state.idCard[side].img = img;
+          state.idCard[side].name = file.name;
+          $(`id-${side}-status`).textContent = file.name;
+          state.idCard.activeSide = side;
+          if (state.idCard.autoOnUpload) {
+            await runAutoPerfectOnSide(side);
+            showToast(`${side === 'front' ? 'Front' : 'Back'} auto-cropped & enhanced for print!`);
+          } else {
+            showToast(`${side === 'front' ? 'Front' : 'Back'} side loaded!`);
+          }
+          syncIdSliders();
+          drawIdSheet();
+        };
+        img.src = URL.createObjectURL(file);
+      }
+
+      $('ctrl-auto-upload').addEventListener('change', (e) => {
+        state.idCard.autoOnUpload = e.target.checked;
+      });
+
+      $('btn-id-auto-perfect').addEventListener('click', async () => {
+        const ok = await runAutoPerfectOnSide(state.idCard.activeSide);
+        if (!ok) { showToast('Please upload an ID image first.'); return; }
+        syncIdSliders();
+        drawIdSheet();
+        showToast('Background cropped, enhanced & set perfect!');
+      });
+
+      // On-Page Edit Toolbar handlers
+      $('op-auto').addEventListener('click', async () => {
+        const ok = await runAutoPerfectOnSide(state.idCard.activeSide);
+        if (!ok) { showToast('Upload Front or Back image first.'); return; }
+        syncIdSliders();
+        drawIdSheet();
+        showToast('Auto-cropped & enhanced!');
+      });
+
+      // Perfect Crop Modal Logic (4 Corners + 4 Edge Midpoints + Straighten + Auto Detect)
+      let cropBox = { l: 4, t: 4, r: 96, b: 96 };
+      let cropImgRef = null;
+      let cropTilt = 0;
+      let cropRot90 = 0;
+      let cropDrag = null;
+
+      function getRotatedCropSource() {
+        if (!cropImgRef) return null;
+        if (cropTilt === 0 && cropRot90 === 0) return cropImgRef;
+        const rad = ((cropRot90 + cropTilt) * Math.PI) / 180;
+        const swap = Math.abs(cropRot90 % 180) === 90;
+        const w = swap ? cropImgRef.height : cropImgRef.width;
+        const h = swap ? cropImgRef.width : cropImgRef.height;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.translate(w / 2, h / 2);
+        ctx.rotate(rad);
+        ctx.drawImage(cropImgRef, -cropImgRef.width / 2, -cropImgRef.height / 2);
+        return c;
+      }
+
+      function drawCropPreview() {
+        if (!cropImgRef) return;
+        const src = getRotatedCropSource();
+        const cc = $('crop-canvas');
+        const ctx = cc.getContext('2d');
+        const scale = Math.min(cc.width / src.width, cc.height / src.height);
+        const dw = Math.round(src.width * scale);
+        const dh = Math.round(src.height * scale);
+        const ox = Math.round((cc.width - dw) / 2);
+        const oy = Math.round((cc.height - dh) / 2);
+
+        ctx.clearRect(0, 0, cc.width, cc.height);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(0, 0, cc.width, cc.height);
+        ctx.drawImage(src, ox, oy, dw, dh);
+
+        const rx = ox + (cropBox.l / 100) * dw;
+        const ry = oy + (cropBox.t / 100) * dh;
+        const rw = ((cropBox.r - cropBox.l) / 100) * dw;
+        const rh = ((cropBox.b - cropBox.t) / 100) * dh;
+
+        // Dim outside crop area
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+        ctx.fillRect(ox, oy, dw, ry - oy);
+        ctx.fillRect(ox, ry + rh, dw, oy + dh - (ry + rh));
+        ctx.fillRect(ox, ry, rx - ox, rh);
+        ctx.fillRect(rx + rw, ry, ox + dw - (rx + rw), rh);
+
+        // Rule-of-thirds alignment grid inside crop box
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 1;
+        for (let k = 1; k <= 2; k++) {
+          ctx.beginPath(); ctx.moveTo(rx + (rw * k) / 3, ry); ctx.lineTo(rx + (rw * k) / 3, ry + rh); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(rx, ry + (rh * k) / 3); ctx.lineTo(rx + rw, ry + (rh * k) / 3); ctx.stroke();
+        }
+        ctx.restore();
+
+        // Crisp border
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(rx, ry, rw, rh);
+
+        // 4 Corner Handles + 4 Edge Midpoint Handles
+        const handles = [
+          [rx, ry], [rx + rw, ry], [rx, ry + rh], [rx + rw, ry + rh],
+          [rx + rw / 2, ry], [rx + rw / 2, ry + rh], [rx, ry + rh / 2], [rx + rw, ry + rh / 2]
+        ];
+        handles.forEach(([hx, hy], idx) => {
+          ctx.beginPath();
+          ctx.arc(hx, hy, idx < 4 ? 8 : 6, 0, Math.PI * 2);
+          ctx.fillStyle = idx < 4 ? '#10b981' : '#ffffff';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = idx < 4 ? '#ffffff' : '#10b981';
+          ctx.stroke();
+        });
+        cc._rect = { ox, oy, dw, dh, rx, ry, rw, rh };
+      }
+
+      $('op-crop').addEventListener('click', () => {
+        const s = state.idCard[state.idCard.activeSide];
+        const base = s.rawImg || s.img;
+        if (!base) { showToast('Upload Front or Back image first.'); return; }
+        cropImgRef = base;
+        cropTilt = 0;
+        cropRot90 = 0;
+        $('crop-tilt').value = 0;
+        $('crop-tilt-val').textContent = '0°';
+        cropBox = { l: 4, t: 4, r: 96, b: 96 };
+        $('crop-side-title').textContent = state.idCard.activeSide === 'front' ? 'Front Side' : 'Back Side';
+        $('crop-modal').classList.remove('hidden');
+        drawCropPreview();
+      });
+
+      $('crop-tilt').addEventListener('input', (e) => {
+        cropTilt = parseFloat(e.target.value) || 0;
+        $('crop-tilt-val').textContent = `${cropTilt}°`;
+        drawCropPreview();
+      });
+
+      $('btn-crop-rot90').addEventListener('click', () => {
+        cropRot90 = (cropRot90 + 90) % 360;
+        drawCropPreview();
+      });
+
+      const cropCanvas = $('crop-canvas');
+      const getCropCoords = (ev) => {
+        const rect = cropCanvas.getBoundingClientRect();
+        const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        const x = (cx - rect.left) * (cropCanvas.width / rect.width);
+        const y = (cy - rect.top) * (cropCanvas.height / rect.height);
+        const r = cropCanvas._rect || { ox: 0, oy: 0, dw: cropCanvas.width, dh: cropCanvas.height, rx: 0, ry: 0, rw: 100, rh: 100 };
+        return {
+          x, y,
+          px: Math.max(0, Math.min(100, ((x - r.ox) / r.dw) * 100)),
+          py: Math.max(0, Math.min(100, ((y - r.oy) / r.dh) * 100)),
+          r
+        };
+      };
+
+      const startCropDrag = (ev) => {
+        const c = getCropCoords(ev);
+        const { rx, ry, rw, rh } = c.r;
+        const hit = (hx, hy) => Math.hypot(c.x - hx, c.y - hy) <= 18;
+        let mode = 'draw';
+        if (hit(rx, ry)) mode = 'tl';
+        else if (hit(rx + rw, ry)) mode = 'tr';
+        else if (hit(rx, ry + rh)) mode = 'bl';
+        else if (hit(rx + rw, ry + rh)) mode = 'br';
+        else if (hit(rx + rw / 2, ry)) mode = 't';
+        else if (hit(rx + rw / 2, ry + rh)) mode = 'b';
+        else if (hit(rx, ry + rh / 2)) mode = 'l';
+        else if (hit(rx + rw, ry + rh / 2)) mode = 'r';
+        else if (c.x >= rx && c.x <= rx + rw && c.y >= ry && c.y <= ry + rh) mode = 'move';
+        cropDrag = { mode, startPx: c.px, startPy: c.py, orig: { ...cropBox } };
+      };
+
+      const moveCropDrag = (ev) => {
+        if (!cropDrag) return;
+        ev.preventDefault();
+        const c = getCropCoords(ev);
+        const dx = c.px - cropDrag.startPx;
+        const dy = c.py - cropDrag.startPy;
+        const o = cropDrag.orig;
+        const m = cropDrag.mode;
+        if (m === 'tl') { cropBox.l = Math.max(0, Math.min(o.r - 12, o.l + dx)); cropBox.t = Math.max(0, Math.min(o.b - 12, o.t + dy)); }
+        else if (m === 'tr') { cropBox.r = Math.min(100, Math.max(o.l + 12, o.r + dx)); cropBox.t = Math.max(0, Math.min(o.b - 12, o.t + dy)); }
+        else if (m === 'bl') { cropBox.l = Math.max(0, Math.min(o.r - 12, o.l + dx)); cropBox.b = Math.min(100, Math.max(o.t + 12, o.b + dy)); }
+        else if (m === 'br') { cropBox.r = Math.min(100, Math.max(o.l + 12, o.r + dx)); cropBox.b = Math.min(100, Math.max(o.t + 12, o.b + dy)); }
+        else if (m === 't') { cropBox.t = Math.max(0, Math.min(o.b - 12, o.t + dy)); }
+        else if (m === 'b') { cropBox.b = Math.min(100, Math.max(o.t + 12, o.b + dy)); }
+        else if (m === 'l') { cropBox.l = Math.max(0, Math.min(o.r - 12, o.l + dx)); }
+        else if (m === 'r') { cropBox.r = Math.min(100, Math.max(o.l + 12, o.r + dx)); }
+        else if (m === 'move') {
+          const w = o.r - o.l, h = o.b - o.t;
+          const nl = Math.max(0, Math.min(100 - w, o.l + dx));
+          const nt = Math.max(0, Math.min(100 - h, o.t + dy));
+          cropBox = { l: nl, t: nt, r: nl + w, b: nt + h };
+        } else {
+          cropBox.l = Math.min(cropDrag.startPx, c.px);
+          cropBox.r = Math.max(cropDrag.startPx, c.px);
+          cropBox.t = Math.min(cropDrag.startPy, c.py);
+          cropBox.b = Math.max(cropDrag.startPy, c.py);
+        }
+        drawCropPreview();
+      };
+
+      cropCanvas.addEventListener('mousedown', startCropDrag);
+      cropCanvas.addEventListener('touchstart', startCropDrag, { passive: true });
+      cropCanvas.addEventListener('mousemove', moveCropDrag);
+      cropCanvas.addEventListener('touchmove', moveCropDrag, { passive: false });
+      window.addEventListener('mouseup', () => { cropDrag = null; });
+      window.addEventListener('touchend', () => { cropDrag = null; });
+
+      $('btn-crop-autodetect').addEventListener('click', () => {
+        if (!cropImgRef) return;
+        const src = getRotatedCropSource();
+        const tmp = document.createElement('canvas');
+        const scale = Math.min(1, 500 / Math.max(src.width, src.height));
+        tmp.width = Math.round(src.width * scale);
+        tmp.height = Math.round(src.height * scale);
+        tmp.getContext('2d').drawImage(src, 0, 0, tmp.width, tmp.height);
+        const b = detectCardBounds(tmp);
+        cropBox = {
+          l: (b.left / tmp.width) * 100,
+          t: (b.top / tmp.height) * 100,
+          r: ((b.left + b.width) / tmp.width) * 100,
+          b: ((b.top + b.height) / tmp.height) * 100
+        };
+        drawCropPreview();
+        showToast('Card edges detected! Adjust handles if needed.');
+      });
+
+      $('btn-crop-idratio').addEventListener('click', () => {
+        if (!cropImgRef) return;
+        const src = getRotatedCropSource();
+        const targetRatio = 85.6 / 54;
+        const imgRatio = src.width / src.height;
+        if (imgRatio > targetRatio) {
+          const wPct = (targetRatio / imgRatio) * 90;
+          cropBox = { l: (100 - wPct) / 2, t: 5, r: (100 + wPct) / 2, b: 95 };
+        } else {
+          const hPct = (imgRatio / targetRatio) * 90;
+          cropBox = { l: 5, t: (100 - hPct) / 2, r: 95, b: (100 + hPct) / 2 };
+        }
+        drawCropPreview();
+      });
+
+      $('btn-crop-full').addEventListener('click', () => {
+        cropBox = { l: 0, t: 0, r: 100, b: 100 };
+        drawCropPreview();
+      });
+
+      $('btn-crop-reset').addEventListener('click', () => {
+        const s = state.idCard[state.idCard.activeSide];
+        if (s.rawImg) cropImgRef = s.rawImg;
+        cropTilt = 0; cropRot90 = 0;
+        $('crop-tilt').value = 0;
+        $('crop-tilt-val').textContent = '0°';
+        cropBox = { l: 0, t: 0, r: 100, b: 100 };
+        drawCropPreview();
+      });
+
+      $('btn-crop-close').addEventListener('click', () => $('crop-modal').classList.add('hidden'));
+      $('btn-crop-cancel').addEventListener('click', () => $('crop-modal').classList.add('hidden'));
+
+      $('btn-crop-apply').addEventListener('click', () => {
+        if (!cropImgRef) return;
+        const src = getRotatedCropSource();
+        const sx = Math.round((cropBox.l / 100) * src.width);
+        const sy = Math.round((cropBox.t / 100) * src.height);
+        const sw = Math.max(10, Math.round(((cropBox.r - cropBox.l) / 100) * src.width));
+        const sh = Math.max(10, Math.round(((cropBox.b - cropBox.t) / 100) * src.height));
+        const out = document.createElement('canvas');
+        out.width = sw;
+        out.height = sh;
+        const octx = out.getContext('2d');
+        octx.drawImage(src, sx, sy, sw, sh, 0, 0, sw, sh);
+        if ($('crop-enhance-chk').checked) enhanceCanvasPrint(octx, sw, sh);
+        const cropped = new Image();
+        cropped.onload = () => {
+          const s = state.idCard[state.idCard.activeSide];
+          s.img = cropped;
+          s.zoom = 100;
+          s.panX = 0;
+          s.panY = 0;
+          s.angle = 0;
+          s.rot90 = 0;
+          $('crop-modal').classList.add('hidden');
+          syncIdSliders();
+          drawIdSheet();
+          showToast('Perfect crop & print enhancement applied!');
+        };
+        cropped.src = out.toDataURL('image/png');
+      });
+
+      $('btn-id-auto-both').addEventListener('click', async () => {
+        const fOk = await runAutoPerfectOnSide('front');
+        const bOk = await runAutoPerfectOnSide('back');
+        if (!fOk && !bOk) { showToast('Please upload Front or Back ID image first.'); return; }
+        syncIdSliders();
+        drawIdSheet();
+        showToast('Both Front & Back auto-cropped & enhanced!');
+      });
+
+      $('id-front-input').addEventListener('change', (e) => handleIdUpload('front', e.target.files[0]));
+      $('id-back-input').addEventListener('change', (e) => handleIdUpload('back', e.target.files[0]));
+
+      $('btn-id-load-sample').addEventListener('click', () => {
+        const fImg = createSampleIdImage(true);
+        const bImg = createSampleIdImage(false);
+        fImg.onload = () => { state.idCard.front.rawImg = fImg; state.idCard.front.img = fImg; $('id-front-status').textContent = 'Sample_Front.png'; drawIdSheet(); };
+        bImg.onload = () => { state.idCard.back.rawImg = bImg; state.idCard.back.img = bImg; $('id-back-status').textContent = 'Sample_Back.png'; drawIdSheet(); };
+        showToast('Sample Front & Back ID loaded!');
+      });
+
+      $('btn-id-rot-left').addEventListener('click', () => {
+        state.idCard[state.idCard.activeSide].rot90 = (state.idCard[state.idCard.activeSide].rot90 - 90) % 360;
+        drawIdSheet();
+      });
+      $('btn-id-rot-right').addEventListener('click', () => {
+        state.idCard[state.idCard.activeSide].rot90 = (state.idCard[state.idCard.activeSide].rot90 + 90) % 360;
+        drawIdSheet();
+      });
+      $('btn-id-swap').addEventListener('click', () => {
+        const temp = state.idCard.front;
+        state.idCard.front = state.idCard.back;
+        state.idCard.back = temp;
+        $('id-front-status').textContent = state.idCard.front.name || (state.idCard.front.img ? 'Sample_Front.png' : 'No file');
+        $('id-back-status').textContent = state.idCard.back.name || (state.idCard.back.img ? 'Sample_Back.png' : 'No file');
+        syncIdSliders();
+        drawIdSheet();
+        showToast('Swapped Front & Back sides!');
+      });
+
+      const sliderMap = [
+        ['ctrl-zoom', 'zoom', 'val-zoom', '%'],
+        ['ctrl-angle', 'angle', 'val-angle', '°'],
+        ['ctrl-panx', 'panX', 'val-panx', ''],
+        ['ctrl-pany', 'panY', 'val-pany', ''],
+        ['ctrl-bright', 'bright', 'val-bright', '%'],
+        ['ctrl-contrast', 'contrast', 'val-contrast', '%']
+      ];
+      sliderMap.forEach(([elId, key, valId, suffix]) => {
+        $(elId).addEventListener('input', (e) => {
+          const val = parseInt(e.target.value, 10);
+          state.idCard[state.idCard.activeSide][key] = val;
+          $(valId).textContent = `${val}${suffix}`;
+          drawIdSheet();
+        });
+      });
+
+      $('ctrl-bw').addEventListener('change', (e) => {
+        state.idCard[state.idCard.activeSide].bw = e.target.checked;
+        drawIdSheet();
+      });
+
+      $('btn-id-reset-side').addEventListener('click', () => {
+        const s = state.idCard[state.idCard.activeSide];
+        if (s.rawImg) s.img = s.rawImg;
+        Object.assign(s, { zoom: 100, angle: 0, rot90: 0, panX: 0, panY: 0, bright: 100, contrast: 100, bw: false });
+        syncIdSliders();
+        drawIdSheet();
+      });
+
+      $('btn-id-reset-all').addEventListener('click', () => {
+        state.idCard.paid = false;
+        ['front', 'back'].forEach((side) => {
+          state.idCard[side] = { img: null, rawImg: null, name: '', zoom: 100, angle: 0, rot90: 0, panX: 0, panY: 0, bright: 100, contrast: 100, bw: false };
+          $(`id-${side}-status`).textContent = 'No file';
+        });
+        syncIdSliders();
+        updateIdPaymentUI();
+        drawIdSheet();
+      });
+
+      $('id-layout-mode').addEventListener('change', (e) => { state.idCard.layout = e.target.value; state.idCard.paid = false; updateIdPaymentUI(); drawIdSheet(); });
+      $('id-print-type').addEventListener('change', (e) => { state.idCard.printType = e.target.value; state.idCard.paid = false; updateIdPaymentUI(); drawIdSheet(); });
+      $('id-cut-marks').addEventListener('change', (e) => { state.idCard.cutMarks = e.target.checked; drawIdSheet(); });
+
+
+      $('btn-id-confirm-pay').addEventListener('click', () => {
+        if (!state.idCard.front.img && !state.idCard.back.img) {
+          showToast('Please upload Front or Back ID image (or Load Sample ID) first.');
+          return;
+        }
+        const total = calcIdTotal();
+        const token = `LX-${state.nextTokenNum++}`;
+        const txnRef = `UPI-${Date.now().toString().slice(-6)}`;
+        state.idCard.paid = true;
+        if ($('id-receipt-box')) $('id-receipt-box').classList.remove('hidden');
+        if ($('id-txn-ref')) $('id-txn-ref').textContent = txnRef;
+        if ($('id-print-status')) $('id-print-status').textContent = state.autoPrintOnPay ? 'Sending to Printer...' : 'Ready to Print';
+        const sets = state.idCard.layout === 'multi-2' ? 2 : state.idCard.layout === 'multi-4' ? 4 : 1;
+        state.queue.unshift({
+          id: token,
+          customer: $('id-customer-name').value.trim() || 'ID Card Customer',
+          mobile: $('id-mobile').value.trim(),
+          desc: `ID Front+Back (${state.idCard.layout}, ${state.idCard.printType.toUpperCase()})`,
+          qty: sets,
+          unitPrice: state.idCard.printType === 'color' ? 20 : 10,
+          amount: total,
+          paid: true,
+          printed: state.autoPrintOnPay,
+          feedback: '',
+          ts: Date.now()
+        });
+        updateIdPaymentUI();
+        renderQueue();
+        if (state.autoPrintOnPay) {
+          showToast(`ID Paid ₹${total}! Auto-printing to ${getCustomerPrinterLabel(state.selectedPrinter)}...`);
+          setTimeout(triggerIdPrint, 250);
+        } else {
+          showToast(`ID Print Paid (₹${total})! Print & Download unlocked.`);
+        }
+      });
+
+      $('btn-id-print').addEventListener('click', () => {
+        if (!state.idCard.paid) return;
+        triggerIdPrint();
+      });
+
+      $('btn-id-download').addEventListener('click', () => {
+        if (!state.idCard.paid) return;
+        drawIdSheet(true);
+        const link = document.createElement('a');
+        link.download = 'Loknath_Xerox_ID_Card_A4.png';
+        link.href = $('id-sheet-canvas').toDataURL('image/png');
+        drawIdSheet(false);
+        link.click();
+      });
+
+      // Shop Queue & Settings
+      $('queue-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const job = state.queue.find(j => j.id === btn.dataset.id);
+        if (!job) return;
+        if (btn.dataset.action === 'mark-paid') {
+          job.paid = true;
+          if (state.autoPrintOnPay) {
+            job.printed = true;
+            showToast(`Job #${job.id} Paid! Auto-printing to ${state.selectedPrinter}...`);
+            const pa = $('print-area');
+            pa.classList.remove('hidden');
+            pa.innerHTML = `<div style="padding:40px;font-family:Inter,sans-serif;"><h2>Loknath Xerox Center — Job #${job.id}</h2><p><strong>Printer:</strong> ${state.selectedPrinter}</p><p><strong>Customer:</strong> ${job.customer}</p><p><strong>Job:</strong> ${job.desc}</p><p><strong>Paid:</strong> ₹${job.amount}</p></div>`;
+            setTimeout(() => { window.print(); pa.classList.add('hidden'); }, 200);
+          } else {
+            showToast(`Job #${job.id} marked Paid!`);
+          }
+        } else if (btn.dataset.action === 'print') {
+          job.printed = true;
+          showToast(`Job #${job.id} sent to ${state.selectedPrinter}!`);
+        }
+        renderQueue();
+      });
+
+      $('shop-printer-select').addEventListener('change', (e) => {
+        state.selectedPrinter = e.target.value;
+        saveShopPrefs();
+        syncPrinterUI();
+        showToast(`Active printer changed to ${state.selectedPrinter}`);
+      });
+
+      $('shop-qr-printers-checklist').addEventListener('change', (e) => {
+        const chk = e.target.closest('input.qr-printer-chk');
+        if (!chk) return;
+        const p = chk.dataset.qrPrinter;
+        if (chk.checked) {
+          if (!state.enabledQrPrinters.includes(p)) state.enabledQrPrinters.push(p);
+        } else {
+          if (state.enabledQrPrinters.length <= 1) {
+            chk.checked = true;
+            showToast('At least 1 printer must stay enabled for QR printing.');
+            return;
+          }
+          state.enabledQrPrinters = state.enabledQrPrinters.filter(x => x !== p);
+          if (state.selectedPrinter === p) {
+            state.selectedPrinter = getActiveQrPrinters()[0];
+          }
+        }
+        saveShopPrefs();
+        syncPrinterUI();
+        renderPrinterStatuses();
+      });
+
+      $('btn-add-printer').addEventListener('click', () => {
+        const name = $('shop-new-printer').value.trim();
+        if (!name) return;
+        if (!state.printers.includes(name)) state.printers.unshift(name);
+        if (!state.enabledQrPrinters.includes(name)) state.enabledQrPrinters.unshift(name);
+        state.selectedPrinter = name;
+        $('shop-new-printer').value = '';
+        saveShopPrefs();
+        syncPrinterUI();
+        showToast(`Added & selected printer: ${name}`);
+      });
+
+      $('shop-autoprint-toggle').addEventListener('change', (e) => {
+        state.autoPrintOnPay = e.target.checked;
+        saveShopPrefs();
+        syncPrinterUI();
+        showToast(state.autoPrintOnPay ? 'Auto-Print on Payment enabled!' : 'Auto-Print on Payment turned off.');
+      });
+
+      $('btn-save-settings').addEventListener('click', () => {
+        state.shopUpi = $('shop-upi-input').value.trim() || 'loknathxerox@upi';
+        state.rateBW = Math.max(1, parseInt($('shop-rate-bw').value, 10) || 2);
+        state.rateColor = Math.max(1, parseInt($('shop-rate-color').value, 10) || 10);
+        state.rateBWDuplex = Math.max(1, parseInt($('shop-rate-bw-duplex').value, 10) || 3);
+        state.rateColorDuplex = Math.max(1, parseInt($('shop-rate-color-duplex').value, 10) || 18);
+        state.rateIdBW = Math.max(1, parseInt($('shop-rate-id-bw').value, 10) || 10);
+        state.rateIdColor = Math.max(1, parseInt($('shop-rate-id-color').value, 10) || 20);
+        state.selectedPrinter = $('shop-printer-select').value || state.selectedPrinter;
+        state.autoPrintOnPay = $('shop-autoprint-toggle').checked;
+        saveShopPrefs();
+        syncPrinterUI();
+        updateDocUI();
+        updateIdPaymentUI();
+        showToast('Shop UPI, rates & printer saved!');
+      });
+
+      $('btn-edit-standee').addEventListener('click', () => {
+        $('standee-editor').classList.toggle('hidden');
+      });
+
+      [
+        ['poster-shop-name', 'shopName'],
+        ['poster-heading', 'heading'],
+        ['poster-subtext', 'subtext'],
+        ['poster-contact', 'contact'],
+        ['poster-ad1', 'ad1'],
+        ['poster-ad2', 'ad2']
+      ].forEach(([id, key]) => {
+        $(id).addEventListener('input', (e) => {
+          state.poster[key] = e.target.value;
+          saveShopPrefs();
+          syncPosterUI();
+        });
+      });
+
+      $('poster-theme').addEventListener('change', (e) => {
+        state.poster.theme = e.target.value;
+        saveShopPrefs();
+        syncPosterUI();
+      });
+
+      $('poster-qr-size').addEventListener('change', (e) => {
+        state.poster.qrSize = parseInt(e.target.value, 10) || 160;
+        const portalUrl = window.location.href.split('#')[0];
+        renderQR('standee-qr', portalUrl, state.poster.qrSize);
+        saveShopPrefs();
+      });
+
+      $('poster-bg-color').addEventListener('input', (e) => {
+        state.poster.bgColor = e.target.value;
+        saveShopPrefs();
+        syncPosterUI();
+      });
+
+      $('poster-text-color').addEventListener('input', (e) => {
+        state.poster.textColor = e.target.value;
+        saveShopPrefs();
+        syncPosterUI();
+      });
+
+      $('poster-photo-shape').addEventListener('change', (e) => {
+        state.poster.photoShape = e.target.value;
+        saveShopPrefs();
+        syncPosterUI();
+      });
+
+      $('poster-photo-input').addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.poster.photoUrl = String(reader.result || '');
+          saveShopPrefs();
+          syncPosterUI();
+          showToast('Shop photo / logo added to poster!');
+        };
+        reader.readAsDataURL(f);
+      });
+
+      $('btn-poster-clear-photo').addEventListener('click', () => {
+        state.poster.photoUrl = '';
+        $('poster-photo-input').value = '';
+        saveShopPrefs();
+        syncPosterUI();
+      });
+
+      $('poster-show-rates').addEventListener('change', (e) => {
+        state.poster.showRates = e.target.checked;
+        saveShopPrefs();
+        syncPosterUI();
+      });
+
+      $('btn-print-standee').addEventListener('click', () => {
+        const po = state.poster;
+        const borderMap = { emerald: '#065f46', saffron: '#c2410c', royal: '#9f1239', ocean: '#075985', sunset: '#701a75', classic: '#0f172a', custom: po.bgColor || '#312e81' };
+        const borderCol = borderMap[po.theme] || '#312e81';
+        const photoPrintHtml = po.photoUrl ? `<div style="margin-bottom:14px;"><img src="${po.photoUrl}" style="${po.photoShape === 'banner' ? 'width:100%;max-height:130px;object-fit:cover;border-radius:12px;' : 'width:84px;height:84px;object-fit:cover;border-radius:9999px;border:2px solid ' + borderCol + ';'}" /></div>` : '';
+        const ratesHtml = po.showRates ? `<div style="margin:18px auto 0;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;text-align:left;max-width:340px;">
+            <div><strong>Single Side:</strong> B&amp;W ₹${state.rateBW} | Color ₹${state.rateColor}</div>
+            <div><strong>Both Side:</strong> B&amp;W ₹${state.rateBWDuplex} | Color ₹${state.rateColorDuplex}</div>
+            <div><strong>ID Card (F+B):</strong> B&amp;W ₹${state.rateIdBW} | Color ₹${state.rateIdColor}</div>
+          </div>` : '';
+        const contactHtml = po.contact.trim() ? `<p style="margin-top:8px;font-size:13px;color:#475569;">${po.contact}</p>` : '';
+        const ad1Txt = (po.ad1 || '').trim();
+        const ad2Txt = (po.ad2 || '').trim();
+        const adHtml = (ad1Txt || ad2Txt) ? `<div style="margin:14px auto 0;padding:10px 14px;background:#fef3c7;border:1.5px solid #f59e0b;border-radius:10px;max-width:360px;">
+            ${ad1Txt ? `<div style="font-size:13px;font-weight:800;color:#92400e;">${ad1Txt}</div>` : ''}
+            ${ad2Txt ? `<div style="font-size:12px;font-weight:600;color:#78350f;margin-top:3px;">${ad2Txt}</div>` : ''}
+          </div>` : '';
+        const pa = $('print-area');
+        pa.classList.remove('hidden');
+        pa.innerHTML = `<div style="padding:40px;text-align:center;font-family:Inter,sans-serif;border:4px solid ${borderCol};border-radius:20px;max-width:480px;margin:40px auto;">
+          ${photoPrintHtml}
+          <h1 style="font-size:28px;margin-bottom:4px;">${po.shopName || 'Loknath Xerox Center'}</h1>
+          <h2 style="font-size:18px;color:${borderCol};margin-bottom:8px;">${po.heading || 'Scan to Upload & Print'}</h2>
+          <p style="font-size:14px;color:#475569;margin-bottom:22px;">${po.subtext || ''}</p>
+          <div style="display:inline-block;padding:12px;border:1px solid #cbd5e1;border-radius:12px;">${$('standee-qr').innerHTML}</div>
+          ${ratesHtml}
+          <p style="margin-top:16px;font-size:15px;"><strong>UPI ID:</strong> ${state.shopUpi}</p>
+          ${contactHtml}
+          ${adHtml}
+        </div>`;
+        window.print();
+        pa.classList.add('hidden');
+      });
+
+      // Init
+      loadShopPrefs();
+      syncPrinterUI();
+      updateDocUI();
+      syncIdSliders();
+      updateIdPaymentUI();
+      drawIdSheet();
+      renderQueue();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
+Suggestions updatedDisplaying Loknath Xerox Center.html.
